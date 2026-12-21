@@ -1,5 +1,7 @@
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
+import { useEffect } from "react";
 import { Text, View } from "react-native";
 
 import { Screen } from "@/components/layout";
@@ -7,6 +9,7 @@ import { LiveTime } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { VoiceGlow } from "@/components/VoiceGlow";
+import { signOut, useSession } from "@/lib/supabase-auth";
 import { fonts, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
@@ -37,6 +40,15 @@ function allowance(account: Account): string {
 export default function CallScreen() {
   const colors = useThemeColors();
   const c = useCall();
+  const router = useRouter();
+  const { session } = useSession();
+  const userId = session?.user.id ?? null;
+  const { refresh } = c;
+
+  // Signing in or out on this phone changes whose allowance is shown.
+  useEffect(() => {
+    void refresh();
+  }, [userId, refresh]);
   const live = c.phase === "connected";
   const ready = c.account.state === "ready" ? c.account.status : null;
   const manageUrl = ready?.manageUrl;
@@ -51,6 +63,11 @@ export default function CallScreen() {
               label: "Family notes and plan",
               icon: "person.2",
               onPress: () => void WebBrowser.openBrowserAsync(manageUrl),
+            },
+            {
+              label: "Sign out",
+              icon: "rectangle.portrait.and.arrow.right",
+              onPress: () => void signOut(),
             },
           ],
         },
@@ -88,6 +105,8 @@ export default function CallScreen() {
           <GlassButton label="Cancel" systemImage="phone.down.fill" fullWidth onPress={c.hangUp} />
         ) : canCall ? (
           <GlassButton label="Call Santa" systemImage="phone.fill" prominent fullWidth onPress={() => void c.call()} />
+        ) : c.account.state === "signedOut" ? (
+          <GlassButton label="Sign in" systemImage="person.crop.circle" prominent fullWidth onPress={() => router.push("/sign-in")} />
         ) : c.account.state === "failed" ? (
           <GlassButton label="Try again" systemImage="arrow.clockwise" fullWidth onPress={() => void c.refresh()} />
         ) : ready && !ready.canCall && manageUrl ? (

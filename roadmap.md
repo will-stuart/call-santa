@@ -26,7 +26,7 @@
 - [x] One shared screen layout (native header, title, toolbar actions, background, pinned footer) in expo/components/layout, reused by every screen (user request)
 - [x] Voice-reactive glow at the bottom of the call screen: gold follows the caller, red follows Santa (user request; live reaction not yet seen on a call)
 - [x] Dark Storybook Christmas theme, Fredoka type, app icon from the Call Santa mark
-- [ ] Phone sign-in and sign-out with the website's accounts (next message: the phone's account connection is only created when the next turn starts)
+- [x] Phone sign-in screen and sign-out with the website's email and password accounts (button, form and wrong-password message seen in Quick view; a successful sign-in not yet exercised)
 - [ ] Opt-in "Santa Remembers" notes from phone calls
 - [ ] Sharper 1024px app icon (current one is enlarged from the 512px web icon)
 - [ ] Real voice call on an iPhone (waits on owner; needs the iPhone app rebuilt with the call engine)
