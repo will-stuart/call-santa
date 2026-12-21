@@ -1,7 +1,7 @@
 import { Snowfall } from "@/components/Snowfall";
 import { OrnamentDivider } from "@/components/OrnamentDivider";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Phone, Sparkles, Heart, Star, BookOpen, Check } from "lucide-react";
 import Header from "@/components/Header";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -49,7 +49,7 @@ const Landing = () => {
             <Button
               size="lg"
               onClick={() => navigate("/auth?mode=signup")}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-display text-xl py-7 px-10 rounded-full shadow-[0_8px_30px_-6px_hsl(var(--primary)/0.6)]"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-display text-xl py-7 px-10 rounded-full shadow-[0_8px_30px_-6px_color-mix(in_srgb,var(--primary)_60%,transparent)]"
             >
               <Phone className="mr-2 h-5 w-5" />
               Start Your Free Call
@@ -148,7 +148,7 @@ const Landing = () => {
               </Button>
             </div>
 
-            <div className="storybook-card p-8 h-full flex flex-col text-left relative overflow-hidden border-accent/40 shadow-[0_0_50px_-12px_hsl(var(--accent)/0.4)]">
+            <div className="storybook-card p-8 h-full flex flex-col text-left relative overflow-hidden border-accent/40 shadow-[0_0_50px_-12px_color-mix(in_srgb,var(--accent)_40%,transparent)]">
               <div className="absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-display px-3 py-1 rounded-bl-xl">
                 BEST VALUE
               </div>
@@ -171,7 +171,7 @@ const Landing = () => {
               </ul>
               <Button
                 onClick={() => navigate("/auth?mode=signup&redirect=subscribe")}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-display rounded-full mt-auto shadow-[0_8px_24px_-6px_hsl(var(--primary)/0.6)]"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-display rounded-full mt-auto shadow-[0_8px_24px_-6px_color-mix(in_srgb,var(--primary)_60%,transparent)]"
               >
                 Get Your Season Pass
               </Button>

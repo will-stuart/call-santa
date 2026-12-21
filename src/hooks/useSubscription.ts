@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { createCheckout } from '@/lib/createCheckout.functions';
+import { customerPortal } from '@/lib/customerPortal.functions';
 
 interface SubscriptionState {
   status: 'free' | 'premium' | 'loading';
@@ -64,13 +66,7 @@ export const useSubscription = () => {
     if (!session) return;
 
     try {
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
-
-      if (error) throw error;
+      const data = await createCheckout();
       if (data?.url) {
         window.location.href = data.url;
       }
@@ -84,13 +80,7 @@ export const useSubscription = () => {
     if (!session) return;
 
     try {
-      const { data, error } = await supabase.functions.invoke('customer-portal', {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
-      });
-
-      if (error) throw error;
+      const data = await customerPortal();
       if (data?.url) {
         window.location.href = data.url;
       }

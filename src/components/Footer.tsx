@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Shield } from 'lucide-react';
 
 const Footer = () => {
   return (
-    <footer className="relative z-10 py-6 px-4 border-t border-border/50 bg-background/50 backdrop-blur-sm">
+    <footer className="relative z-10 py-6 px-4 border-t border-border/50 bg-background/50 backdrop-blur-xs">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Security Badge */}
         <Link 

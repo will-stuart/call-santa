@@ -1,0 +1,46 @@
+{
+  "functions": [
+    {
+      "name": "check-subscription",
+      "classification": "requires service-role key",
+      "signal": "updates subscriptions with SUPABASE_SERVICE_ROLE_KEY, which is not available to the app's server runtime",
+      "outcome": "left"
+    },
+    {
+      "name": "create-checkout",
+      "classification": "internal-only",
+      "signal": "called from src/pages/Auth.tsx and src/hooks/useSubscription.ts",
+      "outcome": "migrated"
+    },
+    {
+      "name": "customer-portal",
+      "classification": "internal-only",
+      "signal": "called from src/hooks/useSubscription.ts; service key only used for getUser",
+      "outcome": "migrated"
+    },
+    {
+      "name": "delete-account",
+      "classification": "requires service-role key",
+      "signal": "auth.admin.deleteUser with SUPABASE_SERVICE_ROLE_KEY",
+      "outcome": "left"
+    },
+    {
+      "name": "elevenlabs-conversation-token",
+      "classification": "external caller",
+      "signal": "invoked by tests/test_santa_gift_promises.py; concurrency cap reads call_logs with SUPABASE_SERVICE_ROLE_KEY",
+      "outcome": "left"
+    },
+    {
+      "name": "export-data",
+      "classification": "requires service-role key",
+      "signal": "reads account data with SUPABASE_SERVICE_ROLE_KEY",
+      "outcome": "left"
+    },
+    {
+      "name": "summarize-call",
+      "classification": "internal-only",
+      "signal": "called from src/hooks/useSantaCall.ts",
+      "outcome": "migrated"
+    }
+  ]
+}

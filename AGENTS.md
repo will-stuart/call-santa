@@ -10,3 +10,10 @@
 
 ## Billing
 - Unlimited (no call/minute limit) accounts come from the `PREMIUM_OVERRIDE_EMAILS` secret via `check-subscription` returning `unlimited: true`. Why: keeps personal emails out of public source.
+
+## Stack
+- The web app runs on TanStack Start: pages are file routes in `src/routes/` that render the page components in `src/pages/`, and shared providers live in `src/routes/__root.tsx`. Why: migrated from Vite + React Router so a mobile app can share the project.
+- Navigation imports come from `@/lib/router-compat`, not `react-router-dom` or bare `@tanstack/react-router` hooks. Why: the shim keeps `navigate("/path")` call sites working; the native API silently ignores string arguments.
+- Server logic that only needs the caller's own access runs as server functions in `src/lib/*.functions.ts` (auth via `attachSupabaseAuth` in `src/start.ts`); anything needing the service-role key stays in `supabase/functions/`. Why: the service-role key is not available to the site's own runtime.
+- Styling is Tailwind v4 with tokens in `src/styles.css` (oklch values, `color-mix` for alpha); there is no `tailwind.config.ts`. Why: v4 is configured in CSS.
+- No service worker is registered; `public/sw.js` is a kill-switch for old installs and must stay at that path. Why: returning visitors' browsers only replace the old offline cache by re-fetching the same URL.

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -9,9 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Snowfall } from '@/components/Snowfall';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Checkbox } from '@/components/ui/checkbox';
 import { BrandLogo } from '@/components/BrandLogo';
+import { createCheckout } from '@/lib/createCheckout.functions';
 
 const authSchema = z.object({
   email: z.string().trim().email({ message: "Please enter a valid email address" }),
@@ -34,15 +35,9 @@ const Auth = () => {
   }, [searchParams]);
 
   // Direct checkout function that uses a provided access token
-  const triggerCheckout = async (accessToken: string) => {
+  const triggerCheckout = async (_accessToken: string) => {
     try {
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-
-      if (error) throw error;
+      const data = await createCheckout();
       if (data?.url) {
         window.location.href = data.url;
       }
@@ -59,7 +54,7 @@ const Auth = () => {
     // Validate inputs
     const result = authSchema.safeParse({ email, password });
     if (!result.success) {
-      toast.error(result.error.errors[0].message);
+      toast.error(result.error.errors[0]?.message ?? "Please check your email and password");
       return;
     }
 

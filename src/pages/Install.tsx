@@ -57,7 +57,7 @@ const Install = () => {
           </h1>
 
           {isInstalled ? (
-            <div className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 border border-border">
+            <div className="bg-card/80 backdrop-blur-xs rounded-3xl p-8 border border-border">
               <p className="text-xl text-foreground mb-4">✅ App Installed!</p>
               <p className="text-muted-foreground">
                 Look for "Call Santa" on your home screen to open the app.
@@ -70,7 +70,7 @@ const Install = () => {
               </Button>
             </div>
           ) : isIOS ? (
-            <div className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 border border-border">
+            <div className="bg-card/80 backdrop-blur-xs rounded-3xl p-8 border border-border">
               <p className="text-xl text-foreground mb-6">
                 Add to your home screen:
               </p>
@@ -99,7 +99,7 @@ const Install = () => {
               </ol>
             </div>
           ) : deferredPrompt ? (
-            <div className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 border border-border">
+            <div className="bg-card/80 backdrop-blur-xs rounded-3xl p-8 border border-border">
               <p className="text-xl text-muted-foreground mb-6">
                 Install this app on your phone for the best experience!
               </p>
@@ -113,7 +113,7 @@ const Install = () => {
               </Button>
             </div>
           ) : (
-            <div className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 border border-border">
+            <div className="bg-card/80 backdrop-blur-xs rounded-3xl p-8 border border-border">
               <p className="text-xl text-foreground mb-6">
                 Add to your home screen:
               </p>

@@ -18,7 +18,7 @@ export function SantaMark({ className = "h-8 w-8" }: SantaMarkProps) {
       {/* Cap */}
       <path
         d="M12 40C12 26 22 14 36 12c8-1.2 14 2 16 8 1.4 4.2-.4 8-4 10l-6 3.4C34 37.6 24 39.2 12 40Z"
-        fill="hsl(var(--santa-red))"
+        fill="var(--santa-red)"
       />
       {/* Cap fold shadow */}
       <path
@@ -33,7 +33,7 @@ export function SantaMark({ className = "h-8 w-8" }: SantaMarkProps) {
         width="40"
         height="11"
         rx="5.5"
-        fill="hsl(var(--santa-white))"
+        fill="var(--santa-white)"
       />
       <rect
         x="7"
@@ -41,12 +41,12 @@ export function SantaMark({ className = "h-8 w-8" }: SantaMarkProps) {
         width="40"
         height="4"
         rx="2"
-        fill="hsl(var(--foreground))"
+        fill="var(--foreground)"
         opacity="0.35"
       />
       {/* Pompom */}
-      <circle cx="52" cy="22" r="7" fill="hsl(var(--santa-white))" />
-      <circle cx="50" cy="20" r="2.4" fill="hsl(var(--foreground))" opacity="0.5" />
+      <circle cx="52" cy="22" r="7" fill="var(--santa-white)" />
+      <circle cx="50" cy="20" r="2.4" fill="var(--foreground)" opacity="0.5" />
     </svg>
   );
 }

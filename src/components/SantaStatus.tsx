@@ -9,7 +9,7 @@ export function SantaStatus({ isSpeaking, isConnected, isMuted, pushToTalk }: Sa
   if (!isConnected) return null;
 
   return (
-    <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-card/50 backdrop-blur-sm border border-border">
+    <div className="flex items-center gap-3 px-6 py-3 rounded-full bg-card/50 backdrop-blur-xs border border-border">
       <div
         className={`w-3 h-3 rounded-full ${
           isSpeaking ? "bg-christmas-green animate-pulse" : "bg-christmas-gold"

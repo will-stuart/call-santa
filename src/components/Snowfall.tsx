@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 
 interface SnowflakeData {
   id: number;
@@ -15,8 +15,11 @@ interface SnowflakeData {
  * with depth (near flakes larger and sharper, far flakes small and hazy).
  */
 export function Snowfall() {
-  const snowflakes = useMemo<SnowflakeData[]>(() => {
-    return Array.from({ length: 60 }, (_, i) => {
+  // Flakes are random, so they are generated after mount: the server-rendered page and
+  // the browser's first render then match.
+  const [snowflakes, setSnowflakes] = useState<SnowflakeData[]>([]);
+  useEffect(() => {
+    setSnowflakes(Array.from({ length: 60 }, (_, i) => {
       const size = Math.random() * 7 + 2;
       return {
         id: i,
@@ -28,7 +31,7 @@ export function Snowfall() {
         // smaller flakes get more blur to fake distance
         blur: size < 4 ? 2 : size < 6 ? 1 : 0,
       };
-    });
+    }));
   }, []);
 
   return (
@@ -46,7 +49,7 @@ export function Snowfall() {
             opacity: flake.opacity,
             filter: flake.blur ? `blur(${flake.blur}px)` : undefined,
             background:
-              "radial-gradient(circle, hsl(var(--snow)) 0%, hsl(var(--snow) / 0.4) 70%, transparent 100%)",
+              "radial-gradient(circle, var(--snow) 0%, color-mix(in srgb, var(--snow) 40%, transparent) 70%, transparent 100%)",
           }}
         />
       ))}

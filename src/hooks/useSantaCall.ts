@@ -7,6 +7,7 @@ import { useCallLimits } from "./useCallLimits";
 import { useSubscription } from "./useSubscription";
 import { toast } from "sonner";
 import { buildSantaPrompt } from "@/lib/santaPrompt";
+import { summarizeCall } from "@/lib/summarizeCall.functions";
 
 export type CallStatus = "idle" | "ringing" | "connected" | "ending";
 
@@ -94,7 +95,7 @@ export function useSantaCall() {
     const lines = transcript.current;
     transcript.current = [];
     if (lines.length >= 2) {
-      supabase.functions.invoke("summarize-call", { body: { transcript: lines } }).catch(() => {});
+      summarizeCall({ data: { transcript: lines } }).catch(() => {});
     }
   }, [updateCallDuration]);
 
@@ -187,7 +188,7 @@ export function useSantaCall() {
         connectionType: "webrtc",
         overrides: {
           agent: {
-            firstMessage,
+            ...(firstMessage ? { firstMessage } : {}),
             prompt: { prompt: buildSantaPrompt(knowledge, memories) },
           },
         },
