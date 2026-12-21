@@ -31,8 +31,8 @@ export const palette = {
 // Apple's system colours for settings and account forms: the grouped ground, link blue and destructive red.
 // The groups themselves are drawn by the system; these only match what surrounds and tints them.
 export const apple = {
-  light: { groupedBackground: "#f2f2f7", link: "#007aff", destructive: "#ff3b30" },
-  dark: { groupedBackground: "#000000", link: "#0a84ff", destructive: "#ff453a" },
+  light: { groupedBackground: "#f2f2f7", group: "#ffffff", link: "#007aff", destructive: "#ff3b30" },
+  dark: { groupedBackground: "#000000", group: "#1c1c1e", link: "#0a84ff", destructive: "#ff453a" },
 } as const;
 
 export type ColorScheme = keyof typeof palette;

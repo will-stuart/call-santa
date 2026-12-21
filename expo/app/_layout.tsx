@@ -104,7 +104,19 @@ function AppLayout() {
                           ...platformStackOptions,
                         }}
                       >
-                        <Stack.Screen name="settings" options={{ presentation: "formSheet", headerShown: true, sheetAllowedDetents: [1], sheetGrabberVisible: true }} />
+                        <Stack.Screen name="index" options={{ title: "" }} />
+                        {/* Titles are set here too, so a screen never shows its file name while it loads. */}
+                        <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
+                        <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
+                        <Stack.Screen name="forgot-password" options={{ title: "Forgot password" }} />
+                        <Stack.Screen name="reset-password" options={{ title: "Reset password" }} />
+                        <Stack.Screen name="change-password" options={{ title: "Change password" }} />
+                        <Stack.Screen name="change-email" options={{ title: "Change email" }} />
+                        <Stack.Screen name="edit-account" options={{ title: "Edit account" }} />
+                        <Stack.Screen name="appearance" options={{ title: "Appearance" }} />
+                        <Stack.Screen name="delete-account" options={{ title: "" }} />
+                        <Stack.Screen name="oauth-callback" options={{ title: "" }} />
+                        <Stack.Screen name="settings" options={{ title: "Settings",  presentation: "formSheet", headerShown: true, sheetAllowedDetents: [1], sheetGrabberVisible: true }} />
                       </Stack>
                     </LovableApiGate>
                   </ExpandHost>

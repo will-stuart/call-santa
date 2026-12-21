@@ -1,8 +1,12 @@
-import { Text, View } from "react-native";
-import { GlassButton } from "@/components/ui/GlassButton";
+import { View } from "react-native";
 import type { GlassButtonProps } from "@/components/ui/GlassButton";
-export type SettingsGroup = { title: string; rows: (GlassButtonProps & { selected?: boolean; destructive?: boolean })[] };
+import { Group, GroupNote, GroupRow } from "./Grouped";
+export type SettingsGroup = { title: string; rows: (GlassButtonProps & { selected?: boolean; destructive?: boolean; navigates?: boolean })[] };
 export type SettingsFormProps = { email?: string; groups: SettingsGroup[]; problem?: string | null };
 export function SettingsForm({ email, groups, problem }: SettingsFormProps) {
-  return <View className="gap-group">{email ? <Text className="text-foreground">{email}</Text> : null}{groups.map(group => <View key={group.title} className="gap-item"><Text accessibilityRole="header" className="text-muted-foreground">{group.title}</Text>{group.rows.map(row => <GlassButton key={row.label} {...row} systemImage={row.selected ? "checkmark" : row.systemImage} fullWidth />)}</View>)}{problem ? <Text className="text-destructive" accessibilityLiveRegion="polite">{problem}</Text> : null}</View>;
+  return <View style={{ gap: 28 }}>
+    {email ? <Group title="Account"><GroupRow label={email} /></Group> : null}
+    {groups.map(group => <Group key={group.title} title={group.title}>{group.rows.map(row => <GroupRow key={row.label} label={row.label} systemImage={row.systemImage} onPress={row.onPress} destructive={row.destructive} selected={row.selected} navigates={row.navigates} loading={row.loading} disabled={row.disabled} />)}</Group>)}
+    {problem ? <GroupNote problem>{problem}</GroupNote> : null}
+  </View>;
 }

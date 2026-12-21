@@ -165,7 +165,7 @@ export default function CallScreen() {
       ) : (
         <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
           <Image
-            source={wordmark} tintColor={colors.foreground}
+            source={wordmark} tintColor={colors.primary}
             accessibilityLabel="Call Santa"
             contentFit="contain"
             style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}

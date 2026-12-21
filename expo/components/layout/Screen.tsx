@@ -48,6 +48,8 @@ export interface ScreenProps {
   grouped?: boolean;
   /** The screen is one native form: grouped background, and on the iPhone the form runs edge to edge and scrolls itself. */
   form?: boolean;
+  /** Presented as a sheet with its own close action: no back button. */
+  modal?: boolean;
   children: ReactNode;
 }
 
@@ -67,6 +69,7 @@ export function Screen({
   scroll: scrollProp = true,
   grouped,
   form,
+  modal,
   children,
 }: ScreenProps) {
   const colors = useThemeColors();
@@ -78,8 +81,8 @@ export function Screen({
   const headerHeight = useHeaderHeight();
   const fixed = !scroll;
   const router = useRouter();
-  const nativeBack = Platform.OS === "ios" && router.canGoBack() && !leadingActions?.length;
-  const webCanGoBack = Platform.OS === "web" && router.canGoBack();
+  const nativeBack = Platform.OS === "ios" && router.canGoBack() && !leadingActions?.length && !modal;
+  const webCanGoBack = Platform.OS === "web" && router.canGoBack() && !modal;
 
   return (
     <View className="flex-1" style={{ backgroundColor: ground }}>
@@ -90,10 +93,10 @@ export function Screen({
           // A fixed screen lets its background run under a clear bar; a scrolling one keeps the system's bar.
           headerTransparent: fixed,
           headerShadowVisible: false,
-          ...(nativeBack ? { headerBackVisible: false } : {}),
+          ...(nativeBack || modal ? { headerBackVisible: false } : {}),
           // Off the iPhone the actions sit in `headerRight`, which stays put unless it is cleared when they go.
           ...(actions?.length ? {} : { headerRight: undefined }),
-          ...(Platform.OS === "web" && !leadingActions?.length && !webCanGoBack ? { headerLeft: undefined } : {}),
+          ...(Platform.OS === "web" && !leadingActions?.length && !webCanGoBack ? { headerLeft: modal ? () => null : undefined } : {}),
           ...(webCanGoBack
             ? {
                 headerLeft: () => (
