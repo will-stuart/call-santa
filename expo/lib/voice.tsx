@@ -115,6 +115,9 @@ function makeUseVoice(lib: Sdk) {
         if (!connected) return silent;
         const caller = conversation.isMuted ? 0 : getInputVolume();
         const santa = getOutputVolume();
+        // Loudness only on the phone. The engine's frequency reading asks the phone for 1,024 bands of each voice 25
+        // times a second, which floods the app and stalls the call, so the bands are read in Quick view alone.
+        if (Platform.OS !== "web") return { caller, santa };
         let callerBands: [number, number, number] = [0, 0, 0];
         let santaBands: [number, number, number] = [0, 0, 0];
         try {
