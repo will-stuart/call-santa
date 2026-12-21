@@ -33,7 +33,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
+          "microphonePermission": "Call Santa uses the microphone so Santa can hear you during a call.",
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
         }
