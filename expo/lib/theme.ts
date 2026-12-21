@@ -95,5 +95,8 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
 // The call glow's lights, named for where they come from: candle gold for the caller, Santa's coat for Santa.
 export const lights = { gold: "#e8b43c", coat: "#c0303a" } as const;
 
+// A phone's own two colours: green picks up, red hangs up. Both carry a white glyph.
+export const phone = { answer: "#2a9d4a", end: "#d93a40" } as const;
+
 // Fredoka, the website's storybook face, loaded in app/_layout.tsx.
 export const fonts = { regular: "Fredoka_400Regular", medium: "Fredoka_500Medium", semibold: "Fredoka_600SemiBold" } as const;

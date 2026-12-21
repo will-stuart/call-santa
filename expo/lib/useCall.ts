@@ -98,6 +98,10 @@ export function useCall() {
   const call = useCallback(async () => {
     if (phase !== "idle") return;
     tick();
+    if (!voiceAvailable) {
+      setNotice("Santa can only pick up in the installed iPhone app.");
+      return;
+    }
     setNotice(null);
     setPhase("ringing");
     startRinging();
@@ -129,6 +133,15 @@ export function useCall() {
     setMuted(!voice.muted);
   }, [setMuted, voice.muted]);
 
+  // Hold to talk: the microphone opens while the button is held and closes when the finger lifts.
+  const talkStart = useCallback(() => {
+    tick();
+    setMuted(false);
+  }, [setMuted]);
+  const talkEnd = useCallback(() => {
+    setMuted(true);
+  }, [setMuted]);
+
   return {
     account,
     phase,
@@ -141,6 +154,8 @@ export function useCall() {
     call,
     hangUp,
     toggleMute,
+    talkStart,
+    talkEnd,
     refresh,
   };
 }

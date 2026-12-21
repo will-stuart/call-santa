@@ -27,6 +27,10 @@
 - [x] Voice-reactive glow at the bottom of the call screen: gold follows the caller, red follows Santa (user request; live reaction not yet seen on a call)
 - [x] Dark Storybook Christmas theme, Fredoka type, app icon from the Call Santa mark
 - [x] Phone sign-in screen and sign-out with the website's email and password accounts (button, form and wrong-password message seen in Quick view; a successful sign-in not yet exercised)
+- [x] Phone-call controls: round green call button, red hang-up, mute, and a hold-to-talk button, as Apple's own round glass buttons (user request; seen in Quick view, not on an iPhone or a live call)
+- [x] Top bar blends into the screen so only the glass back and menu buttons float on it; Quick view stand-ins drawn as glass circles
+- [x] Project rule saved: the phone app uses only Apple's native controls (user request)
+- [ ] See the new call buttons on an iPhone (the simulated iPhone had no installable build after this change)
 - [ ] Opt-in "Santa Remembers" notes from phone calls
 - [ ] Sharper 1024px app icon (current one is enlarged from the 512px web icon)
 - [ ] Real voice call on an iPhone (waits on owner; needs the iPhone app rebuilt with the call engine)

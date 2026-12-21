@@ -7,10 +7,11 @@ import { Text, View } from "react-native";
 import { Screen } from "@/components/layout";
 import { LiveTime } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
+import { CallButton } from "@/components/call/CallButton";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { signOut, useSession } from "@/lib/supabase-auth";
-import { fonts, useThemeColors } from "@/lib/theme";
+import { fonts, phone, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
 const wordmark = require("../assets/wordmark.png");
@@ -76,7 +77,7 @@ export default function CallScreen() {
 
   const line = live
     ? c.muted
-      ? "Santa can't hear you"
+      ? "Muted. Hold to talk"
       : c.santaSpeaking
         ? "Santa is talking"
         : "Santa is listening"
@@ -84,7 +85,7 @@ export default function CallScreen() {
       ? "Ringing the North Pole…"
       : allowance(c.account);
 
-  const canCall = ready?.canCall === true && c.voiceAvailable;
+  const canCall = ready?.canCall === true;
 
   return (
     <Screen
@@ -93,18 +94,32 @@ export default function CallScreen() {
       background={<VoiceGlow live={live} levels={c.levels} />}
       footer={
         live ? (
-          <View className="flex-row items-center justify-center gap-item">
-            <GlassButton
+          <View className="flex-row items-end justify-center gap-item">
+            <CallButton
               label={c.muted ? "Unmute" : "Mute"}
-              systemImage={c.muted ? "mic.slash.fill" : "mic.fill"}
+              icon={c.muted ? "mic.slash.fill" : "mic.fill"}
+              android={c.muted ? "mic_off" : "mic"}
+              size={64}
               onPress={c.toggleMute}
             />
-            <GlassButton label="Hang up" systemImage="phone.down.fill" prominent tint={colors.destructive} onPress={c.hangUp} />
+            <CallButton
+              label="Hold to talk"
+              icon="hand.tap.fill"
+              android="touch_app"
+              size={84}
+              onHoldStart={c.talkStart}
+              onHoldEnd={c.talkEnd}
+            />
+            <CallButton label="Hang up" icon="phone.down.fill" android="call_end" color={phone.end} size={64} onPress={c.hangUp} />
           </View>
         ) : c.phase === "ringing" ? (
-          <GlassButton label="Cancel" systemImage="phone.down.fill" fullWidth onPress={c.hangUp} />
+          <View className="items-center">
+            <CallButton label="Hang up" icon="phone.down.fill" android="call_end" color={phone.end} onPress={c.hangUp} />
+          </View>
         ) : canCall ? (
-          <GlassButton label="Call Santa" systemImage="phone.fill" prominent fullWidth onPress={() => void c.call()} />
+          <View className="items-center">
+            <CallButton label="Call Santa" icon="phone.fill" android="call" color={phone.answer} size={84} onPress={() => void c.call()} />
+          </View>
         ) : c.account.state === "signedOut" ? (
           <GlassButton label="Sign in" systemImage="person.crop.circle" prominent fullWidth onPress={() => router.push("/sign-in")} />
         ) : c.account.state === "failed" ? (
