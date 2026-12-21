@@ -2,7 +2,6 @@ import type { AndroidSymbol, SFSymbol } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-import { fonts } from "@/lib/theme";
 
 export type CallButtonProps = {
   /** Read by VoiceOver, and shown under the circle unless `caption` replaces it. */
@@ -33,7 +32,7 @@ export function CallButtonFrame({ label, caption, children }: Pick<CallButtonPro
         accessibilityElementsHidden
         importantForAccessibility="no"
         className="text-center text-muted-foreground"
-        style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 }}
+        style={{ fontWeight: "500", fontSize: 13, lineHeight: 18 }}
       >
         {caption ?? label}
       </Text>

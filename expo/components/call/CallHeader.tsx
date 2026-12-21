@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 
-import { fonts, hairline, useThemeColors } from "@/lib/theme";
+import { hairline, useThemeColors } from "@/lib/theme";
 
 const icon = require("../../assets/icon.png");
 
@@ -36,7 +36,7 @@ export function CallHeader({ name, status, timer, detail }: CallHeaderProps) {
                 accessibilityLiveRegion="polite"
                 numberOfLines={1}
                 className="text-muted-foreground"
-                style={{ fontFamily: fonts.regular, fontSize: 20, lineHeight: 25 }}
+                style={{ fontWeight: "400", fontSize: 20, lineHeight: 25 }}
               >
                 {status}
               </Text>
@@ -46,7 +46,7 @@ export function CallHeader({ name, status, timer, detail }: CallHeaderProps) {
             accessibilityRole="header"
             numberOfLines={1}
             className="text-foreground"
-            style={{ fontFamily: fonts.semibold, fontSize: 34, lineHeight: 41 }}
+            style={{ fontWeight: "600", fontSize: 34, lineHeight: 41 }}
           >
             {name}
           </Text>
@@ -56,7 +56,7 @@ export function CallHeader({ name, status, timer, detail }: CallHeaderProps) {
         <Text
           accessibilityLiveRegion="polite"
           className="text-muted-foreground"
-          style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}
+          style={{ fontWeight: "400", fontSize: 15, lineHeight: 20 }}
         >
           {detail}
         </Text>

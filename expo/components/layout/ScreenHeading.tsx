@@ -1,6 +1,5 @@
 import { Text, View } from "react-native";
 
-import { fonts } from "@/lib/theme";
 
 export interface ScreenHeadingProps {
   title: string;
@@ -17,12 +16,12 @@ export function ScreenHeading({ title, detail, align = "left" }: ScreenHeadingPr
       <Text
         accessibilityRole="header"
         className="text-foreground"
-        style={{ fontFamily: fonts.semibold, fontSize: 34, lineHeight: 41, textAlign }}
+        style={{ fontWeight: "600", fontSize: 34, lineHeight: 41, textAlign }}
       >
         {title}
       </Text>
       {detail ? (
-        <Text className="text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 17, lineHeight: 22, textAlign }}>
+        <Text className="text-muted-foreground" style={{ fontWeight: "400", fontSize: 17, lineHeight: 22, textAlign }}>
           {detail}
         </Text>
       ) : null}

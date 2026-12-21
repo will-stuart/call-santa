@@ -7,7 +7,7 @@ import { Screen, ScreenHeading } from "@/components/layout";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { ApiError, deleteAccount, getCallStatus } from "@/lib/api.gen";
 import { signOut } from "@/lib/supabase-auth";
-import { fonts, phone } from "@/lib/theme";
+import { phone } from "@/lib/theme";
 
 // Quick view runs in a browser, where the system alert does not exist.
 declare const window: { confirm(message: string): boolean };
@@ -90,7 +90,7 @@ export default function DeleteAccountScreen() {
         <ScreenHeading title="Delete account" detail="This removes your Call Santa account for good." />
         <View className="gap-item">
           {removed.map((item) => (
-            <Text key={item} className="text-foreground" style={{ fontFamily: fonts.regular, fontSize: 17, lineHeight: 24 }}>
+            <Text key={item} className="text-foreground" style={{ fontWeight: "400", fontSize: 17, lineHeight: 24 }}>
               {`\u2022  ${item}`}
             </Text>
           ))}
@@ -99,7 +99,7 @@ export default function DeleteAccountScreen() {
           <Text
             accessibilityLiveRegion="polite"
             className="text-destructive"
-            style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}
+            style={{ fontWeight: "400", fontSize: 15, lineHeight: 20 }}
           >
             {problem}
           </Text>

@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
 import { useSession } from "@/lib/supabase-auth";
-import { fonts, phone, space, useThemeColors } from "@/lib/theme";
+import { phone, space, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
 const wordmark = require("../assets/wordmark.png");
@@ -178,18 +178,18 @@ export default function CallScreen() {
               entering={FadeIn.duration(260)}
               accessibilityLiveRegion="polite"
               // Animated.Text takes no className, so the colour and alignment are set here.
-              style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" }}
+              style={{ fontWeight: "500", fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" }}
             >
               {line}
             </Animated.Text>
           )}
           {ready && !c.voiceAvailable ? (
-            <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+            <Text className="text-center text-muted-foreground" style={{ fontWeight: "400", fontSize: 15, lineHeight: 20 }}>
               Calls need the latest version of this app.
             </Text>
           ) : null}
           {c.notice ? (
-            <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+            <Text className="text-center text-muted-foreground" style={{ fontWeight: "400", fontSize: 15, lineHeight: 20 }}>
               {c.notice}
             </Text>
           ) : null}

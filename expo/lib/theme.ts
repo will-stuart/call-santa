@@ -10,32 +10,21 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
-// Call Santa: a storybook Christmas card held up to tree lights. Mulled-wine ground, cream ink, Santa's coat red on
-// the one action, and a glow of candle gold and coat red that moves with the voices on the call.
+// Call Santa looks like one of Apple's own apps: the system's backgrounds, labels and greys in light and dark.
+// Only two things are the brand's: Santa's coat red on the main action, and the glow that moves with the voices.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    // Apple's own light greys, so the light app sits on the system's ground rather than a tinted one.
-    background: "#f2f2f7", foreground: "#32171d", card: "#ffffff", cardForeground: "#32171d",
-    primary: "#a92130", primaryForeground: "#ffffff", secondary: "#e5e5ea", secondaryForeground: "#32171d",
-    muted: "#e5e5ea", mutedForeground: "#636366", destructive: "#b62530", destructiveForeground: "#ffffff",
+    background: "#ffffff", foreground: "#000000", card: "#f2f2f7", cardForeground: "#000000",
+    primary: "#a92130", primaryForeground: "#ffffff", secondary: "#e5e5ea", secondaryForeground: "#000000",
+    muted: "#e5e5ea", mutedForeground: "#636366", destructive: "#ff3b30", destructiveForeground: "#ffffff",
     border: "#c6c6c8", input: "#e5e5ea",
   },
   dark: {
-    background: "#1f0d12",
-    foreground: "#f6efe0",
-    card: "#2d151b",
-    cardForeground: "#f6efe0",
-    primary: "#c0303a",
-    primaryForeground: "#ffffff",
-    secondary: "#3a2228",
-    secondaryForeground: "#f6efe0",
-    muted: "#3a2228",
-    mutedForeground: "#c9b79a",
-    destructive: "#e5484d",
-    destructiveForeground: "#ffffff",
-    border: "#44282f",
-    input: "#3a2228",
+    background: "#000000", foreground: "#ffffff", card: "#1c1c1e", cardForeground: "#ffffff",
+    primary: "#c0303a", primaryForeground: "#ffffff", secondary: "#2c2c2e", secondaryForeground: "#ffffff",
+    muted: "#2c2c2e", mutedForeground: "#98989f", destructive: "#ff453a", destructiveForeground: "#ffffff",
+    border: "#38383a", input: "#2c2c2e",
   },
 } as const;
 
@@ -99,6 +88,3 @@ export const lights = { gold: "#e8b43c", coat: "#c0303a" } as const;
 
 // A phone's own two colours: green picks up, red hangs up. Both carry a white glyph.
 export const phone = { answer: "#2a9d4a", end: "#d93a40" } as const;
-
-// Fredoka, the website's storybook face, loaded in app/_layout.tsx.
-export const fonts = { regular: "Fredoka_400Regular", medium: "Fredoka_500Medium", semibold: "Fredoka_600SemiBold" } as const;
