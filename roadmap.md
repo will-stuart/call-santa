@@ -32,6 +32,7 @@
 - [x] Project rule saved: the phone app uses only Apple's native controls (user request)
 - [x] Call glow redrawn as rippling light that varies left to right and shows only during a call (user request; seen in Quick view with pretend voices, not on a live call)
 - [x] Smoother loading across the phone app: loading placeholder, buttons and text fade in, steady layout, "Call ended" pause after a call (user request)
+- [x] Delete account inside the phone app (menu > Delete account), for App Store review; also removes Santa's memory notes, which account deletion used to leave behind (screen and sign-in refusal checked; no real account deleted)
 - [ ] See the new call buttons on an iPhone (the simulated iPhone had no installable build after this change)
 - [ ] Opt-in "Santa Remembers" notes from phone calls
 - [ ] Sharper 1024px app icon (current one is enlarged from the 512px web icon)

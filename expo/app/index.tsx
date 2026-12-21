@@ -75,6 +75,12 @@ export default function CallScreen() {
               icon: "rectangle.portrait.and.arrow.right",
               onPress: () => void signOut(),
             },
+            {
+              label: "Delete account",
+              icon: "trash",
+              destructive: true,
+              onPress: () => router.push("/delete-account"),
+            },
           ],
         },
       ]

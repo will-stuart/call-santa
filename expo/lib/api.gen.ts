@@ -35,6 +35,13 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface DeleteAccountOutput {
+  deleted: boolean;
+}
+export function deleteAccount(): Promise<DeleteAccountOutput> {
+  return api.delete<DeleteAccountOutput>(`/api/public/account`);
+}
+
 export interface FinishCallInput {
   id: string;
   durationSeconds: number;

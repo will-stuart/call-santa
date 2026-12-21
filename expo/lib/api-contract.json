@@ -3,6 +3,27 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "finishCall",
       "method": "PATCH",
       "path": "/api/public/call-logs/$id",
@@ -180,13 +201,15 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/constants/limits.ts": "sha256:f89902127dd5aa4fa3bf204757767e226e0cf3e317112f0472e57a9c920d2a11",
+    "src/lib/account.server.ts": "sha256:24f704c104b1cb05c5a92d7d3267ce673566ae89fe18f9611bbb474aabfc9f49",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/call.ts": "sha256:4895065a057edd331869819844e7d23cdb96c1759ae80cbcc0fa5c059c95c209",
-    "src/lib/santa-call.server.ts": "sha256:3b3e92437da0d97fa5b8a292e8b992480f89d692d3845d924ed39b7e7f187fd0",
+    "src/lib/santa-call.server.ts": "sha256:7b7d18273e3464799a9f6b4beef0ab2115b82abd1488d5cde06e151c024251c8",
     "src/lib/santaGreetings.ts": "sha256:2f7ef19e093503cd1d0bc2d41e4967dfbd8d2a94f333563a57e801a7f8897c10",
     "src/lib/santaPrompt.ts": "sha256:86dabc699bcdccdbf54f174d48f6a0ea8f1b7fb198c01d1700e69891b51096cc",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/account.ts": "sha256:0c0afbed7a1dcc5f948f6e7130a07d3a9a911a8ddcec0f86adefa20938666e03",
     "src/routes/api/public/call-logs.$id.ts": "sha256:c0d2566bf3c48431a2b5c66423dfd4569ca98d22f6dba4eec53bdf88ba6e23a5",
     "src/routes/api/public/call-logs.ts": "sha256:550b0c88fb2784368135d0b49290bdab8e490ce258c524faeeb1b5b62dc21800",
     "src/routes/api/public/call-status.ts": "sha256:a50cb84b0657504e217d904e7f71e01c3064dd5fe301f97444a4c19a01309d2a",

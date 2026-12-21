@@ -26,13 +26,13 @@ export interface CallUsage {
   blockedBy: "calls" | "minutes" | null;
 }
 
-function functionsUrl(name: string): string {
+export function functionsUrl(name: string): string {
   const url = process.env["SUPABASE_URL"];
   if (!url) throw new Error("Backend is not configured");
   return `${url}/functions/v1/${name}`;
 }
 
-function callerHeaders(request: Request): Record<string, string> {
+export function callerHeaders(request: Request): Record<string, string> {
   return {
     Authorization: request.headers.get("Authorization") ?? "",
     apikey: process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "",

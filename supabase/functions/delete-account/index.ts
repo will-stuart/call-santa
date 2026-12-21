@@ -75,6 +75,13 @@ serve(async (req) => {
       .eq("user_id", user.id);
     if (childrenError) logStep("Error deleting children", { error: childrenError.message });
 
+    // Santa's memory notes have no link to the account, so they must be removed here or they would be left behind.
+    const { error: memoriesError } = await supabaseClient
+      .from("santa_memories")
+      .delete()
+      .eq("user_id", user.id);
+    if (memoriesError) logStep("Error deleting santa_memories", { error: memoriesError.message });
+
     const { error: callLogsError } = await supabaseClient
       .from("call_logs")
       .delete()
