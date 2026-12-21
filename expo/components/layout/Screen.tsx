@@ -77,6 +77,8 @@ export function Screen({
           // A fixed screen lets its background run under a clear bar; a scrolling one keeps the system's bar.
           headerTransparent: fixed,
           headerShadowVisible: false,
+          // Off the iPhone the actions sit in `headerRight`, which stays put unless it is cleared when they go.
+          ...(actions?.length ? {} : { headerRight: undefined }),
           ...(webCanGoBack
             ? {
                 headerLeft: () => (

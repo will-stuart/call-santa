@@ -9,12 +9,13 @@ import { Screen } from "@/components/layout";
 import { LiveTime } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { CallButton } from "@/components/call/CallButton";
+import { CallHeader } from "@/components/call/CallHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
 import { signOut, useSession } from "@/lib/supabase-auth";
-import { fonts, phone, useThemeColors } from "@/lib/theme";
+import { fonts, phone, space, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
 const wordmark = require("../assets/wordmark.png");
@@ -89,17 +90,9 @@ export default function CallScreen() {
       ]
     : [];
 
-  const line = live
-    ? c.muted
-      ? "Muted. Hold to talk"
-      : c.santaSpeaking
-        ? "Santa is talking"
-        : "Santa is listening"
-    : c.phase === "ringing"
-      ? "Ringing the North Pole…"
-      : c.phase === "ended"
-        ? "Call ended"
-        : allowance(c.account);
+  // From the first ring until the call has ended, the screen is a phone call, not the welcome page.
+  const onCall = c.phase !== "idle";
+  const line = allowance(c.account);
 
   const idle = c.phase === "idle" && !loading;
   const footerKey = live
@@ -119,7 +112,8 @@ export default function CallScreen() {
   return (
     <Screen
       scroll={false}
-      actions={actions}
+      // A call shows only the call: the menu comes back when it ends.
+      actions={onCall ? [] : actions}
       background={<VoiceGlow active={live || c.phase === "ringing"} live={live} levels={c.levels} />}
       footerKey={footerKey}
       footerHeight={116}
@@ -141,11 +135,11 @@ export default function CallScreen() {
               onHoldStart={c.talkStart}
               onHoldEnd={c.talkEnd}
             />
-            <CallButton label="Hang up" icon="phone.down.fill" android="call_end" color={phone.end} size={64} onPress={c.hangUp} />
+            <CallButton label="End" icon="phone.down.fill" android="call_end" color={phone.end} size={64} onPress={c.hangUp} />
           </View>
         ) : c.phase === "ringing" ? (
           <View className="items-center">
-            <CallButton label="Hang up" icon="phone.down.fill" android="call_end" color={phone.end} onPress={c.hangUp} />
+            <CallButton label="End" icon="phone.down.fill" android="call_end" color={phone.end} onPress={c.hangUp} />
           </View>
         ) : !idle ? null : canCall ? (
           <View className="items-center">
@@ -165,40 +159,52 @@ export default function CallScreen() {
         ) : null
       }
     >
-      <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
-        <Image
-          source={wordmark}
-          accessibilityLabel="Call Santa"
-          contentFit="contain"
-          style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
-        />
-        {loading && c.phase === "idle" ? (
-          <Skeleton accessibilityLabel="Checking with the North Pole" style={{ width: 220, height: 28 }} />
-        ) : (
-          <Animated.Text
-            key={line}
-            entering={FadeIn.duration(260)}
-            accessibilityLiveRegion="polite"
-            // Animated.Text takes no className, so the colour and alignment are set here.
-            style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" }}
-          >
-            {line}
-          </Animated.Text>
-        )}
-        {live && c.startedAt ? (
-          <LiveTime date={c.startedAt} format="timer" size={17} color={colors.mutedForeground} />
-        ) : null}
-        {idle && ready && !c.voiceAvailable ? (
-          <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
-            Calls need the latest version of this app.
-          </Text>
-        ) : null}
-        {c.notice ? (
-          <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
-            {c.notice}
-          </Text>
-        ) : null}
-      </View>
+      {onCall ? (
+        <View className="flex-1" style={{ paddingTop: space.inset }}>
+          <CallHeader
+            name="Santa"
+            status={c.phase === "ringing" ? "Calling the North Pole…" : c.phase === "ended" ? "Call ended" : undefined}
+            timer={
+              live && c.startedAt ? (
+                <LiveTime date={c.startedAt} format="timer" size={20} color={colors.mutedForeground} />
+              ) : undefined
+            }
+            detail={live && c.muted ? "Muted. Hold the middle button to talk." : (c.notice ?? undefined)}
+          />
+        </View>
+      ) : (
+        <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
+          <Image
+            source={wordmark}
+            accessibilityLabel="Call Santa"
+            contentFit="contain"
+            style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
+          />
+          {loading ? (
+            <Skeleton accessibilityLabel="Checking with the North Pole" style={{ width: 220, height: 28 }} />
+          ) : (
+            <Animated.Text
+              key={line}
+              entering={FadeIn.duration(260)}
+              accessibilityLiveRegion="polite"
+              // Animated.Text takes no className, so the colour and alignment are set here.
+              style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" }}
+            >
+              {line}
+            </Animated.Text>
+          )}
+          {ready && !c.voiceAvailable ? (
+            <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+              Calls need the latest version of this app.
+            </Text>
+          ) : null}
+          {c.notice ? (
+            <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+              {c.notice}
+            </Text>
+          ) : null}
+        </View>
+      )}
     </Screen>
   );
 }
