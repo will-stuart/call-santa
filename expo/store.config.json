@@ -7,5 +7,37 @@
       "ascAppId": "6850035393",
       "firstPushedAt": "2026-12-21T03:39:01Z"
     }
+  },
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Call Santa",
+        "subtitle": "Live Voice Chats with Santa",
+        "description": "Bring a little holiday magic home with a voice call to Santa.\n\nOpen the app, sign in, and start a real-time conversation. Your child can say hello, share their wish list, and hear Santa answer back, all through a live voice connection.\n\nThe look is warm and playful, with rounded lettering, soft gradients, and gentle haptic touches that make every tap feel festive.\n\nWhat you can do:\n- Sign in with your own account\n- Start a live voice call with Santa\n- Manage your account, including deleting it whenever you choose\n\nCalls work best on the latest version of the app, so keep it updated for the smoothest experience.\n\nMake the holidays a little more magical, one call at a time.",
+        "keywords": [
+          "christmas",
+          "kids",
+          "talk",
+          "north",
+          "pole",
+          "holiday",
+          "family",
+          "wishlist",
+          "xmas",
+          "phone",
+          "elf"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Call Santa",
+        "shortDescription": "Talk with Santa in a live, real-time voice call made for the holidays.",
+        "fullDescription": "Call Santa lets families bring holiday magic home with a live voice conversation. Open the app, sign in, and start talking in real time. Children can say hello, share their wish lists, and hear a friendly reply right away.\n\nThe conversation runs over a live voice connection, so it feels like a real phone call rather than a recording. Speak naturally and listen as the character responds.\n\nThe experience is warm and playful. Rounded lettering, soft gradients, and light haptic feedback give every screen a festive feel that suits young kids and grown-ups alike.\n\nHighlights\n- Live voice calls in real time\n- Simple sign-in with a personal account\n- Cheerful, child-friendly design\n- Account deletion available inside the app whenever you want it\n\nFor the best results, keep the app updated, since calls rely on the latest version. Use a quiet room, allow microphone access, and let the conversation begin.\n\nWhether it is a family tradition or a surprise for the little ones, this holiday app makes a Christmas chat easy to start and fun to remember."
+      }
+    }
   }
 }
