@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { Screen } from "@/components/layout";
 import { AccountForm } from "@/components/native/AccountForm";
 import { GlassButton } from "@/components/ui/GlassButton";
-import { acceptAccountLink, Linking } from "@/lib/account-auth";
+import { acceptAccountLink, getCapturedAccountLink, Linking } from "@/lib/account-auth";
 export default function AccountCallbackScreen() {
   const router = useRouter();
   const [problem, setProblem] = useState<string | null>(null);
@@ -15,7 +15,9 @@ export default function AccountCallbackScreen() {
       try { const recovery = await acceptAccountLink(url); if (!active) return; if (recovery) router.replace("/reset-password"); else setDone(true); }
       catch { if (active) setProblem("This link is invalid or has expired. Request a new email and try again."); }
     };
-    void Linking.getInitialURL().then(handle);
+    const captured = getCapturedAccountLink();
+    if (captured) void handle(captured);
+    else void Linking.getInitialURL().then(handle);
     const subscription = Linking.addEventListener("url", ({ url }) => void handle(url));
     return () => { active = false; subscription.remove(); };
   }, [router]);

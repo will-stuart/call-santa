@@ -21,7 +21,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   }, [user, loading]);
   const choose = async (next: AppearancePreference) => {
     if (applying.current) return;
-    const old = preference; const version = generation.current;
+    const old = preference; const version = ++generation.current;
     applying.current = true; setBusy(true); setProblem(null); apply(next);
     try { if (user) await updatePreferences({ appearance: next }); }
     catch { if (version === generation.current) { apply(old); setProblem("Couldn't save your appearance. Please try again."); } }

@@ -21,6 +21,7 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { AccountLinks } from "../components/AccountLinks";
 import { AppearanceProvider } from "../lib/appearance";
 import { VoiceProvider } from "../lib/voice";
 
@@ -97,6 +98,7 @@ function AppLayout() {
                   <ExpandHost>
                     <LovableApiGate>
                       {/* Every screen gets the native bar; components/layout/Screen sets its title and actions. */}
+                      <AccountLinks />
                       <Stack
                         screenOptions={{
                           headerShown: true,

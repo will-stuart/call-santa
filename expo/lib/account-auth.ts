@@ -6,6 +6,9 @@ import { parseAuthCallback } from "./account-rules";
 // Lovable's managed Expo redirect is already in Cloud's allow-list.
 const scheme = Constants.expoConfig?.scheme;
 export const accountCallback = `${Array.isArray(scheme) ? scheme[0] : scheme}://oauth-callback`;
+let capturedLink: string | null = null;
+export function captureAccountLink(url: string) { capturedLink = url; }
+export function getCapturedAccountLink() { return capturedLink; }
 let recoveryUser: string | null = null;
 let lastCallback: string | null = null;
 let callbackWork: Promise<boolean> | null = null;

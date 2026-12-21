@@ -70,7 +70,7 @@ export function AccountAction({ mode }: { mode: AccountMode }) {
     { label: "Create account", onPress: () => router.push("/sign-up") },
     { label: "Forgot password?", onPress: () => router.push("/forgot-password") },
   ] : mode === "sign-up" ? [
-    ...(sent ? [{ label: "Resend confirmation", onPress: () => void run(true), disabled: busy }] : []),
+    ...(sent ? [{ label: busy ? "Sending confirmation…" : "Resend confirmation", onPress: () => void run(true), disabled: busy, loading: busy }] : []),
     { label: "Sign in", onPress: () => router.replace("/sign-in") },
     { label: "Privacy Policy", onPress: () => void WebBrowser.openBrowserAsync(`${siteUrl}/privacy`) },
     { label: "Terms of Service", onPress: () => void WebBrowser.openBrowserAsync(`${siteUrl}/terms`) },
@@ -80,7 +80,6 @@ export function AccountAction({ mode }: { mode: AccountMode }) {
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
     <Screen title={sent && mode === "sign-up" ? "Check your email" : titles[mode]} scroll={Platform.OS !== "ios"} footer={!sent && allowed ? <GlassButton label={busy ? pending : mode === "forgot-password" ? "Send reset link" : titles[mode]} loading={busy} prominent fullWidth onPress={() => void run()} /> : sent && mode === "forgot-password" ? <GlassButton label={busy ? "Sending email…" : "Send another reset link"} loading={busy} fullWidth onPress={() => void run()} /> : undefined}>
       <AccountForm key={sent ? "sent" : "form"} fields={blocked ? [] : fields} notice={notice ?? (mode === "sign-up" ? "Create an account for the parent or guardian. Use at least 8 characters for your password." : mode === "change-email" ? `Current email: ${session?.user.email ?? ""}` : null)} problem={problem ?? blocked} links={blocked && mode === "reset-password" ? [{ label: "Request a reset link", onPress: () => router.replace("/forgot-password") }] : links} />
-      {busy && sent && mode === "sign-up" ? <GlassButton label="Sending confirmation…" loading onPress={() => {}} /> : null}
     </Screen>
   </KeyboardAvoidingView>;
 }

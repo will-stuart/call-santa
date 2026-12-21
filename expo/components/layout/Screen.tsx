@@ -68,6 +68,7 @@ export function Screen({
   const headerHeight = useHeaderHeight();
   const fixed = !scroll;
   const router = useRouter();
+  const nativeBack = Platform.OS === "ios" && router.canGoBack() && !leadingActions?.length;
   const webCanGoBack = Platform.OS === "web" && router.canGoBack();
 
   return (
@@ -79,6 +80,7 @@ export function Screen({
           // A fixed screen lets its background run under a clear bar; a scrolling one keeps the system's bar.
           headerTransparent: fixed,
           headerShadowVisible: false,
+          ...(nativeBack ? { headerBackVisible: false } : {}),
           // Off the iPhone the actions sit in `headerRight`, which stays put unless it is cleared when they go.
           ...(actions?.length ? {} : { headerRight: undefined }),
           ...(Platform.OS === "web" && !leadingActions?.length && !webCanGoBack ? { headerLeft: undefined } : {}),
@@ -104,7 +106,7 @@ export function Screen({
               : {}),
         }}
       />
-      {leadingActions?.length ? <HeaderActions actions={leadingActions} placement="left" /> : null}
+      {leadingActions?.length ? <HeaderActions actions={leadingActions} placement="left" /> : nativeBack ? <HeaderActions actions={[{ icon: "chevron.left", label: "Back", onPress: () => router.back() }]} placement="left" /> : null}
       {actions?.length ? <HeaderActions actions={actions} /> : null}
       {background ? (
         <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
