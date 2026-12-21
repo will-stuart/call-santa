@@ -15,10 +15,12 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
 import { useSession } from "@/lib/supabase-auth";
-import { phone, space, useThemeColors } from "@/lib/theme";
+import { phone, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
+// The full-colour logo, never recoloured: cream letters for dark, red letters for light, as on the website.
 const wordmark = require("../assets/wordmark.png");
+const wordmarkLight = require("../assets/wordmark-light.png");
 
 function allowance(account: Account): string {
   switch (account.state) {
@@ -44,6 +46,7 @@ function allowance(account: Account): string {
 
 export default function CallScreen() {
   const colors = useThemeColors();
+  const scheme = useAppColorScheme();
   const c = useCall();
   const router = useRouter();
   const { session, loading: sessionLoading } = useSession();
@@ -165,7 +168,7 @@ export default function CallScreen() {
       ) : (
         <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
           <Image
-            source={wordmark} tintColor={colors.primary}
+            source={scheme === "dark" ? wordmark : wordmarkLight}
             accessibilityLabel="Call Santa"
             contentFit="contain"
             style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
