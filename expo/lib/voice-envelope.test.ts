@@ -1,0 +1,6 @@
+import { expect, test } from "bun:test";
+import { followLevel, frequencyBands, speechLevel } from "./voice-envelope";
+test("quiet speech moves the wave more than background hiss", () => { expect(speechLevel(0.04)).toBeGreaterThan(0.15); expect(speechLevel(0.004)).toBe(0); expect(speechLevel(0.4)).toBeGreaterThan(speechLevel(0.04)); });
+test("fast attack retains syllables and releases to silence", () => { const attack = followLevel(0, 0.8, 32); expect(attack).toBeGreaterThan(0.55); const release = followLevel(0.8, 0, 32); expect(release).toBeGreaterThan(attack); let ended = 0.8; for (let i=0;i<90;i++) ended = followLevel(ended, 0, 16); expect(ended).toBeLessThan(0.001); });
+test("invalid readings stay finite and bounded", () => { for (const raw of [NaN, Infinity, -10, 0, 1, 10]) { const value = speechLevel(raw); expect(Number.isFinite(value)).toBe(true); expect(value).toBeGreaterThanOrEqual(0); expect(value).toBeLessThanOrEqual(1); } expect(followLevel(NaN, Infinity,16)).toBe(0); });
+test("frequency bands reflect measured audio not fabricated animation", () => { expect(frequencyBands(new Uint8Array([255,255,0,0,128,128]))).toEqual([1,0,128/255]); expect(frequencyBands(new Uint8Array())).toEqual([0,0,0]); });

@@ -185,6 +185,7 @@ export type HeaderAction = HeaderButton &
 
 export interface HeaderActionsProps {
   actions: HeaderAction[];
+  placement?: "left" | "right";
   /** Icon color; defaults to the theme's foreground. */
   tint?: string;
 }

@@ -21,6 +21,7 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { AppearanceProvider } from "../lib/appearance";
 import { VoiceProvider } from "../lib/voice";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -58,6 +59,9 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  return <AppearanceProvider><AppLayout /></AppearanceProvider>;
+}
+function AppLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
   const [fontsLoaded] = useFonts({ Fredoka_400Regular, Fredoka_500Medium, Fredoka_600SemiBold });
@@ -65,7 +69,7 @@ export default function RootLayout() {
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    if (userInterfaceStyle !== "automatic") colorScheme.set(userInterfaceStyle);
   }, []);
 
   useLayoutEffect(() => {
@@ -88,7 +92,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="light" />
+                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <VoiceProvider>
                   <ExpandHost>
                     <LovableApiGate>
@@ -99,7 +103,9 @@ export default function RootLayout() {
                           headerShadowVisible: false,
                           ...platformStackOptions,
                         }}
-                      />
+                      >
+                        <Stack.Screen name="settings" options={{ presentation: "formSheet", headerShown: true, sheetAllowedDetents: [1], sheetGrabberVisible: true }} />
+                      </Stack>
                     </LovableApiGate>
                   </ExpandHost>
                 </VoiceProvider>

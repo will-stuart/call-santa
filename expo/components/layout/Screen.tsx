@@ -33,6 +33,7 @@ export interface ScreenProps {
   largeTitle?: boolean;
   /** Buttons and menus in the native bar's trailing edge. */
   actions?: HeaderAction[];
+  leadingActions?: HeaderAction[];
   /** Full-bleed decoration behind everything, edge to edge. */
   background?: ReactNode;
   /** Pinned to the bottom, above the home indicator: the screen's main action. */
@@ -54,6 +55,7 @@ export function Screen({
   title,
   largeTitle,
   actions,
+  leadingActions,
   background,
   footer,
   footerKey,
@@ -79,6 +81,7 @@ export function Screen({
           headerShadowVisible: false,
           // Off the iPhone the actions sit in `headerRight`, which stays put unless it is cleared when they go.
           ...(actions?.length ? {} : { headerRight: undefined }),
+          ...(Platform.OS === "web" && !leadingActions?.length && !webCanGoBack ? { headerLeft: undefined } : {}),
           ...(webCanGoBack
             ? {
                 headerLeft: () => (
@@ -101,6 +104,7 @@ export function Screen({
               : {}),
         }}
       />
+      {leadingActions?.length ? <HeaderActions actions={leadingActions} placement="left" /> : null}
       {actions?.length ? <HeaderActions actions={actions} /> : null}
       {background ? (
         <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>

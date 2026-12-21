@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type ReactNode } from "react";
+import { frequencyBands } from "./voice-envelope";
 import { NativeModules, Platform } from "react-native";
 
 // Santa's voice line. The engine needs native call parts that only exist once the phone app has been rebuilt with
@@ -42,7 +43,7 @@ export interface Voice {
   start: (options: VoiceStart) => Promise<void>;
   end: () => void;
   /** Loudness of each side right now, 0 to 1. */
-  levels: () => { caller: number; santa: number };
+  levels: () => { caller: number; santa: number; callerBands?: [number, number, number]; santaBands?: [number, number, number] };
 }
 
 export function VoiceProvider({ children }: { children: ReactNode }) {
@@ -75,7 +76,7 @@ function makeUseVoice(lib: Sdk) {
       onDisconnect: handlers.onDisconnect,
       onError: handlers.onError,
     });
-    const { startSession, endSession, setMuted: rawSetMuted, getInputVolume, getOutputVolume } = conversation;
+    const { startSession, endSession, setMuted: rawSetMuted, getInputVolume, getOutputVolume, getInputByteFrequencyData, getOutputByteFrequencyData } = conversation;
     const connected = conversation.status === "connected";
 
     // The engine throws when muting with no live call.
@@ -111,11 +112,20 @@ function makeUseVoice(lib: Sdk) {
 
     const levels = useCallback(() => {
       try {
-        return { caller: getInputVolume(), santa: getOutputVolume() };
+        if (!connected) return silent;
+        const caller = conversation.isMuted ? 0 : getInputVolume();
+        const santa = getOutputVolume();
+        let callerBands: [number, number, number] = [0, 0, 0];
+        let santaBands: [number, number, number] = [0, 0, 0];
+        try {
+          if (!conversation.isMuted) callerBands = frequencyBands(getInputByteFrequencyData());
+          santaBands = frequencyBands(getOutputByteFrequencyData());
+        } catch { /* retain real RMS levels if frequency analysis is unavailable */ }
+        return { caller, santa, callerBands, santaBands };
       } catch {
         return silent;
       }
-    }, [getInputVolume, getOutputVolume]);
+    }, [getInputVolume, getOutputVolume, getInputByteFrequencyData, getOutputByteFrequencyData, connected, conversation.isMuted]);
 
     return {
       connected,

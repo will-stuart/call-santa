@@ -1,4 +1,4 @@
-import { Button, FilledTonalButton, Icon, Spacer, Text } from "@expo/ui/jetpack-compose";
+import { CircularProgressIndicator, Button, FilledTonalButton, Icon, Spacer, Text } from "@expo/ui/jetpack-compose";
 import { fillMaxWidth, height, width } from "@expo/ui/jetpack-compose/modifiers";
 import { unstable_getMaterialSymbolSourceAsync } from "expo-symbols";
 import { useEffect, useState } from "react";
@@ -13,7 +13,7 @@ import type { GlassButtonProps } from "./GlassButton";
 
 // Material 3 Expressive: a filled button for the primary action, tonal for the rest, toned from the accent;
 // full width, the medium size (56 dp).
-export function GlassButton({ label, onPress, prominent, fullWidth, tint, systemImage }: GlassButtonProps) {
+export function GlassButton({ label, onPress, prominent, fullWidth, tint, systemImage, loading, disabled }: GlassButtonProps) {
   const colors = useThemeColors();
   const m = useMaterial();
   const accent = tint ?? colors.primary;
@@ -28,10 +28,11 @@ export function GlassButton({ label, onPress, prominent, fullWidth, tint, system
     >
       <Material
         onClick={onPress}
+        enabled={!loading && !disabled}
         colors={prominent ? { containerColor: accent, contentColor: colors.primaryForeground } : undefined}
         modifiers={fullWidth ? [fillMaxWidth(), height(56)] : undefined}
       >
-        {icon ? <Icon source={icon} size={20} tint={content} /> : null}
+        {loading ? <CircularProgressIndicator /> : icon ? <Icon source={icon} size={20} tint={content} /> : null}
         {icon ? <Spacer modifiers={[width(8)]} /> : null}
         <Text style={fullWidth ? { fontSize: 16 } : undefined}>{label}</Text>
       </Material>

@@ -8,6 +8,13 @@
       "when": 1795244192179,
       "tag": "0000_santa_memories",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797838354970,
+      "tag": "0001_mobile_account_appearance",
+      "breakpoints": true
     }
   ]
 }

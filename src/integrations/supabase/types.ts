@@ -66,6 +66,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          appearance: string
           created_at: string
           email: string | null
           id: string
@@ -75,6 +76,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          appearance?: string
           created_at?: string
           email?: string | null
           id?: string
@@ -83,6 +85,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          appearance?: string
           created_at?: string
           email?: string | null
           id?: string

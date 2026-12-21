@@ -15,20 +15,10 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#1f0d12",
-    foreground: "#f6efe0",
-    card: "#2d151b",
-    cardForeground: "#f6efe0",
-    primary: "#c0303a",
-    primaryForeground: "#ffffff",
-    secondary: "#3a2228",
-    secondaryForeground: "#f6efe0",
-    muted: "#3a2228",
-    mutedForeground: "#c9b79a",
-    destructive: "#e5484d",
-    destructiveForeground: "#ffffff",
-    border: "#44282f",
-    input: "#3a2228",
+    background: "#faf5eb", foreground: "#32171d", card: "#ffffff", cardForeground: "#32171d",
+    primary: "#a92130", primaryForeground: "#ffffff", secondary: "#eee3d4", secondaryForeground: "#32171d",
+    muted: "#eee3d4", mutedForeground: "#705b51", destructive: "#b62530", destructiveForeground: "#ffffff",
+    border: "#decebd", input: "#eee3d4",
   },
   dark: {
     background: "#1f0d12",

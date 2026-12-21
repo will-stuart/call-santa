@@ -22,6 +22,7 @@ import { Route as ApiPublicAccountRouteImport } from './routes/api/public/accoun
 import { Route as ApiPublicCallLogsRouteImport } from './routes/api/public/call-logs'
 import { Route as ApiPublicCallStatusRouteImport } from './routes/api/public/call-status'
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
+import { Route as ApiPublicPreferencesRouteImport } from './routes/api/public/preferences'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicCallLogsIdRouteImport } from './routes/api/public/call-logs.$id'
 
@@ -90,6 +91,11 @@ const ApiPublicCallsRoute = ApiPublicCallsRouteImport.update({
   path: '/api/public/calls',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPreferencesRoute = ApiPublicPreferencesRouteImport.update({
+  id: '/api/public/preferences',
+  path: '/api/public/preferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/preferences': typeof ApiPublicPreferencesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/preferences': typeof ApiPublicPreferencesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -150,6 +158,7 @@ export interface FileRoutesById {
   '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/preferences': typeof ApiPublicPreferencesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/api/public/call-logs'
     | '/api/public/call-status'
     | '/api/public/calls'
+    | '/api/public/preferences'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -186,6 +196,7 @@ export interface FileRouteTypes {
     | '/api/public/call-logs'
     | '/api/public/call-status'
     | '/api/public/calls'
+    | '/api/public/preferences'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   id:
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/api/public/call-logs'
     | '/api/public/call-status'
     | '/api/public/calls'
+    | '/api/public/preferences'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   fileRoutesById: FileRoutesById
@@ -221,6 +233,7 @@ export interface RootRouteChildren {
   ApiPublicCallLogsRoute: typeof ApiPublicCallLogsRouteWithChildren
   ApiPublicCallStatusRoute: typeof ApiPublicCallStatusRoute
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
+  ApiPublicPreferencesRoute: typeof ApiPublicPreferencesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCallsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/preferences': {
+      id: '/api/public/preferences'
+      path: '/api/public/preferences'
+      fullPath: '/api/public/preferences'
+      preLoaderRoute: typeof ApiPublicPreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallLogsRoute: ApiPublicCallLogsRouteWithChildren,
   ApiPublicCallStatusRoute: ApiPublicCallStatusRoute,
   ApiPublicCallsRoute: ApiPublicCallsRoute,
+  ApiPublicPreferencesRoute: ApiPublicPreferencesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

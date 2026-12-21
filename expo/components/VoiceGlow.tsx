@@ -5,7 +5,9 @@ import Animated, { FadeIn, FadeOut, useDerivedValue, useSharedValue, withTiming 
 
 import { useSceneClock } from "@/components/ui/scene";
 import { compileShader } from "@/components/ui/skia";
-import { lights } from "@/lib/theme";
+import { followLevel, speechLevel } from "@/lib/voice-envelope";
+import { useReduceMotion } from "@/lib/motion";
+import { lights, useAppColorScheme } from "@/lib/theme";
 
 export interface VoiceGlowProps {
   /** Show the light: true from the first ring until the call ends. Off the call there is no glow. */
@@ -13,7 +15,7 @@ export interface VoiceGlowProps {
   /** The call is connected: the light follows the voices. While ringing it only ripples low. */
   live: boolean;
   /** Loudness of each side right now, 0 to 1. */
-  levels: () => { caller: number; santa: number };
+  levels: () => { caller: number; santa: number; callerBands?: [number, number, number]; santaBands?: [number, number, number] };
 }
 
 function rgb(hex: string): [number, number, number] {
@@ -30,6 +32,9 @@ const glow = compileShader(
 uniform float t;
 uniform float caller;
 uniform float santa;
+uniform float3 callerBands;
+uniform float3 santaBands;
+uniform float strength;
 uniform float3 gold;
 uniform float3 coat;
 
@@ -42,10 +47,12 @@ half4 main(float2 xy) {
   float d = res.y - xy.y;
   float wS = waves(u, t, 0.71, 1.13, 0.37);
   float wC = waves(1.0 - u, t + 9.0, 1.31, 0.83, 0.53);
-  float hS = res.y * (0.15 + 0.30 * santa) * (1.0 + (0.22 + 0.36 * santa) * wS);
-  float hC = res.y * (0.09 + 0.34 * caller) * (1.0 + (0.22 + 0.36 * caller) * wC);
-  float aS = exp(-(d * d) / (hS * hS) * 2.4) * (0.50 + 0.45 * santa);
-  float aC = exp(-(d * d) / (hC * hC) * 2.4) * (0.30 + 0.65 * caller);
+  float fS = mix(santaBands.x, santaBands.y, smoothstep(0.0, 0.5, u)) + santaBands.z * sin(u * 11.0);
+  float fC = mix(callerBands.x, callerBands.y, smoothstep(0.0, 0.5, u)) + callerBands.z * cos(u * 13.0);
+  float hS = res.y * (0.06 + 0.34 * santa) * (1.0 + (0.06 + 0.34 * santa) * wS + 0.35 * santa * fS);
+  float hC = res.y * (0.04 + 0.44 * caller) * (1.0 + (0.04 + 0.44 * caller) * wC + 0.45 * caller * fC);
+  float aS = exp(-(d * d) / (hS * hS) * 2.4) * (0.12 + 0.78 * santa) * strength;
+  float aC = exp(-(d * d) / (hC * hC) * 2.4) * (0.05 + 0.90 * caller) * strength;
   float a = 1.0 - (1.0 - aS) * (1.0 - aC);
   float3 c = (coat * aS + gold * aC) / max(aS + aC, 0.0001);
   return half4(c * a, a);
@@ -63,33 +70,47 @@ const gold = rgb(lights.gold);
 export function VoiceGlow({ active, live, levels }: VoiceGlowProps) {
   const { width, height } = useWindowDimensions();
   const t = useSceneClock(3);
+  const reduce = useReduceMotion();
+  const scheme = useAppColorScheme();
+  const callerBands = useSharedValue([0, 0, 0]);
+  const santaBands = useSharedValue([0, 0, 0]);
   const caller = useSharedValue(0);
   const santa = useSharedValue(0);
 
   // During a call, read both voices every frame and let the light chase them.
   useEffect(() => {
     if (!live) {
-      caller.value = withTiming(0, { duration: 500 });
-      santa.value = withTiming(0, { duration: 500 });
+      callerBands.value = [0, 0, 0];
+      santaBands.value = [0, 0, 0];
+      caller.value = withTiming(0, { duration: 200 });
+      santa.value = withTiming(0, { duration: 200 });
       return;
     }
     let frame = 0;
-    const read = () => {
+    let previous = 0;
+    const read = (timestamp: number) => {
       const now = levels();
-      // Speech sits low on the 0 to 1 scale; lift it so quiet children still move the light.
-      caller.value = withTiming(Math.min(1, now.caller * 2.4), { duration: 110 });
-      santa.value = withTiming(Math.min(1, now.santa * 2.4), { duration: 110 });
+      const elapsed = previous ? timestamp - previous : 16;
+      previous = timestamp;
+      const gain = reduce ? 0.4 : 1;
+      caller.value = followLevel(caller.value, speechLevel(now.caller) * gain, elapsed);
+      santa.value = followLevel(santa.value, speechLevel(now.santa) * gain, elapsed);
+      callerBands.value = now.callerBands ?? [0, 0, 0];
+      santaBands.value = now.santaBands ?? [0, 0, 0];
       frame = requestAnimationFrame(read);
     };
     frame = requestAnimationFrame(read);
     return () => cancelAnimationFrame(frame);
-  }, [live, levels, caller, santa]);
+  }, [live, levels, caller, santa, callerBands, santaBands, reduce]);
 
   const uniforms = useDerivedValue(() => ({
     res: [width, height],
     t: t.value,
     caller: caller.value,
     santa: santa.value,
+    callerBands: callerBands.value,
+    santaBands: santaBands.value,
+    strength: scheme === "dark" ? 1 : 0.75,
     gold,
     coat,
   }));

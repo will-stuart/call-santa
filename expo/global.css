@@ -6,20 +6,20 @@
    and tree lights, so it is one dark storybook palette in both appearances: mulled-wine ground, cream ink, Santa's coat red. */
 @layer base {
   :root {
-    --background: 31 13 18;
-    --foreground: 246 239 224;
-    --card: 45 21 27;
-    --card-foreground: 246 239 224;
-    --primary: 192 48 58;
+    --background: 250 245 235;
+    --foreground: 50 23 29;
+    --card: 255 255 255;
+    --card-foreground: 50 23 29;
+    --primary: 169 33 48;
     --primary-foreground: 255 255 255;
-    --secondary: 58 34 40;
-    --secondary-foreground: 246 239 224;
-    --muted: 58 34 40;
-    --muted-foreground: 201 183 154;
-    --destructive: 229 72 77;
+    --secondary: 238 227 212;
+    --secondary-foreground: 50 23 29;
+    --muted: 238 227 212;
+    --muted-foreground: 112 91 81;
+    --destructive: 182 37 48;
     --destructive-foreground: 255 255 255;
-    --border: 68 40 47;
-    --input: 58 34 40;
+    --border: 222 206 189;
+    --input: 238 227 212;
   }
 
   .dark:root {

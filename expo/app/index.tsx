@@ -14,7 +14,7 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
-import { signOut, useSession } from "@/lib/supabase-auth";
+import { useSession } from "@/lib/supabase-auth";
 import { fonts, phone, space, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
@@ -74,17 +74,6 @@ export default function CallScreen() {
               icon: "person.2",
               onPress: () => void WebBrowser.openBrowserAsync(manageUrl),
             },
-            {
-              label: "Sign out",
-              icon: "rectangle.portrait.and.arrow.right",
-              onPress: () => void signOut(),
-            },
-            {
-              label: "Delete account",
-              icon: "trash",
-              destructive: true,
-              onPress: () => router.push("/delete-account"),
-            },
           ],
         },
       ]
@@ -114,6 +103,7 @@ export default function CallScreen() {
       scroll={false}
       // A call shows only the call: the menu comes back when it ends.
       actions={onCall ? [] : actions}
+      leadingActions={onCall ? [] : [{ icon: "gearshape", label: "Settings", onPress: () => router.push("/settings") }]}
       background={<VoiceGlow active={live || c.phase === "ringing"} live={live} levels={c.levels} />}
       footerKey={footerKey}
       footerHeight={116}
@@ -175,7 +165,7 @@ export default function CallScreen() {
       ) : (
         <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
           <Image
-            source={wordmark}
+            source={wordmark} tintColor={colors.foreground}
             accessibilityLabel="Call Santa"
             contentFit="contain"
             style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}

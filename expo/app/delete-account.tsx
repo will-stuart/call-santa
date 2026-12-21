@@ -75,6 +75,7 @@ export default function DeleteAccountScreen() {
           ) : null}
           <GlassButton
             label={busy ? "Deleting…" : "Delete my account"}
+            loading={busy}
             systemImage="trash"
             prominent
             tint={phone.end}

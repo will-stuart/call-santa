@@ -71,6 +71,13 @@ export function getCallStatus(): Promise<GetCallStatusOutput> {
   return api.get<GetCallStatusOutput>(`/api/public/call-status`).then((data) => _knownEnums(data, {"props":{"plan":{"enum":["free","seasonPass"]},"blockedBy":{"anyOf":{"string":{"enum":["calls","minutes"]}}}}}) as GetCallStatusOutput);
 }
 
+export interface GetPreferencesOutput {
+  appearance: "automatic" | "light" | "dark" | "__unknown__";
+}
+export function getPreferences(): Promise<GetPreferencesOutput> {
+  return api.get<GetPreferencesOutput>(`/api/public/preferences`).then((data) => _knownEnums(data, {"props":{"appearance":{"enum":["automatic","light","dark"]}}}) as GetPreferencesOutput);
+}
+
 export interface LogCallStartedOutput {
   id: string;
 }
@@ -86,4 +93,14 @@ export interface StartCallOutput {
 }
 export function startCall(): Promise<StartCallOutput> {
   return api.post<StartCallOutput>(`/api/public/calls`);
+}
+
+export interface UpdatePreferencesInput {
+  appearance: "automatic" | "light" | "dark";
+}
+export interface UpdatePreferencesOutput {
+  appearance: "automatic" | "light" | "dark" | "__unknown__";
+}
+export function updatePreferences(input: UpdatePreferencesInput): Promise<UpdatePreferencesOutput> {
+  return api.patch<UpdatePreferencesOutput>(`/api/public/preferences`, input).then((data) => _knownEnums(data, {"props":{"appearance":{"enum":["automatic","light","dark"]}}}) as UpdatePreferencesOutput);
 }

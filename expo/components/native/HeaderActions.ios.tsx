@@ -3,9 +3,9 @@ import { Stack } from "expo-router";
 import type { HeaderActionsProps } from "./types";
 
 /** The screen's header buttons, in the native toolbar on the trailing edge. */
-export function HeaderActions({ actions, tint }: HeaderActionsProps) {
+export function HeaderActions({ actions, tint, placement = "right" }: HeaderActionsProps) {
   return (
-    <Stack.Toolbar placement="right">
+    <Stack.Toolbar placement={placement}>
       {actions.map((action) =>
         action.menu ? (
           <Stack.Toolbar.Menu key={action.label} icon={action.icon} accessibilityLabel={action.label} tintColor={tint}>

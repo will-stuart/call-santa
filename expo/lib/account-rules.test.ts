@@ -1,0 +1,6 @@
+import { expect, test } from "bun:test";
+import { emailProblem, parseAuthCallback, passwordProblem } from "./account-rules";
+test("password confirmation and minimum length are enforced", () => { expect(passwordProblem("short","short")).not.toBeNull(); expect(passwordProblem("LongPassword1","different")).not.toBeNull(); expect(passwordProblem("LongPassword1","LongPassword1")).toBeNull(); });
+test("email validation accepts trimmed real addresses", () => { expect(emailProblem(" parent@example.com ")).toBeNull(); expect(emailProblem("parent")).not.toBeNull(); });
+test("recovery links are distinct from ordinary email confirmation", () => { const base = "callsanta://oauth-callback"; expect(parseAuthCallback(base+"#access_token=a&refresh_token=b&type=recovery",base).recovery).toBe(true); expect(parseAuthCallback(base+"#access_token=a&refresh_token=b&type=signup",base).recovery).toBe(false); });
+test("invalid, expired, or foreign callbacks cannot establish recovery", () => { const base="callsanta://oauth-callback"; for (const url of ["evil://oauth-callback#access_token=a&refresh_token=b&type=recovery",base+"#error=expired",base+"#type=recovery",base+"#access_token=a&refresh_token=b&type=other"]) expect(() => parseAuthCallback(url,base)).toThrow(); });

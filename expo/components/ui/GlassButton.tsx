@@ -1,12 +1,14 @@
 import type { ButtonProps } from "@expo/ui/swift-ui";
 import { SymbolView } from "expo-symbols";
-import { Pressable, Text, type ColorValue, type ViewStyle } from "react-native";
+import { ActivityIndicator, Pressable, Text, type ColorValue, type ViewStyle } from "react-native";
 
 import { symbolProps } from "@/lib/symbols";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 
 export type GlassButtonProps = {
   label: string;
+  loading?: boolean;
+  disabled?: boolean;
   onPress: () => void;
   /** The screen's one primary action, filled with the accent. */
   prominent?: boolean;
@@ -23,7 +25,7 @@ const glassBlur = { backdropFilter: "blur(14px) saturate(1.6)" } as ViewStyle;
 
 // Web build, and the type every platform build shares: tsc resolves `./GlassButton` here.
 // Metro serves GlassButton.ios.tsx on iOS and GlassButton.android.tsx on Android.
-export function GlassButton({ label, onPress, prominent, systemImage, fullWidth, tint }: GlassButtonProps) {
+export function GlassButton({ label, onPress, prominent, systemImage, fullWidth, tint, loading, disabled }: GlassButtonProps) {
   const colors = useThemeColors();
   const ink = prominent ? colors.primaryForeground : colors.foreground;
   const scheme = useAppColorScheme();
@@ -31,6 +33,9 @@ export function GlassButton({ label, onPress, prominent, systemImage, fullWidth,
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
+      disabled={loading || disabled}
+      accessibilityLabel={label}
+      accessibilityState={{ busy: Boolean(loading), disabled: Boolean(loading || disabled) }}
       className="active:opacity-80"
       style={{
         minHeight: 50,
@@ -51,7 +56,7 @@ export function GlassButton({ label, onPress, prominent, systemImage, fullWidth,
         ...(prominent ? null : glassBlur),
       }}
     >
-      {systemImage ? <SymbolView {...symbolProps(systemImage)} size={20} tintColor={ink} /> : null}
+      {loading ? <ActivityIndicator color={ink} accessibilityLabel="Processing" /> : systemImage ? <SymbolView {...symbolProps(systemImage)} size={20} tintColor={ink} /> : null}
       <Text style={{ fontSize: 17, fontWeight: "600", color: ink }}>
         {label}
       </Text>

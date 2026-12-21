@@ -26,13 +26,13 @@ const webGlass =
     : null;
 
 // Stack.Toolbar draws nothing on Android for an SF Symbol, so the actions go in `headerRight` as top app bar buttons.
-export function HeaderActions({ actions, tint }: HeaderActionsProps) {
+export function HeaderActions({ actions, tint, placement = "right" }: HeaderActionsProps) {
   const c = useThemeColors();
   const color = tint ?? c.foreground;
   return (
     <Stack.Screen
       options={{
-        headerRight: () => (
+        [placement === "left" ? "headerLeft" : "headerRight"]: () => (
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             {actions.map((action) => (
               <ActionButton key={action.label} action={action} color={color} ripple={c.muted} />
