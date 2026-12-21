@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
@@ -23,5 +22,5 @@ export default function SettingsScreen() {
     { title: "About", rows: [{ label: "Privacy Policy", systemImage: "hand.raised", onPress: () => void WebBrowser.openBrowserAsync(`${siteUrl}/privacy`) }, { label: "Terms of Service", systemImage: "doc.text", onPress: () => void WebBrowser.openBrowserAsync(`${siteUrl}/terms`) }] },
     ...(session ? [{ title: "Your account", rows: [{ label: busy ? "Signing out…" : "Sign out", loading: busy, onPress: () => void logout() }, { label: "Delete account", systemImage: "trash" as const, destructive: true, onPress: () => router.push("/delete-account") }] }] : []),
   ];
-  return <Screen title="Settings" scroll={Platform.OS !== "ios"} actions={[{ icon: "xmark", label: "Close settings", onPress: () => router.back() }]}><SettingsForm email={session?.user.email} groups={groups} problem={problem} /></Screen>;
+  return <Screen title="Settings" form actions={[{ icon: "xmark", label: "Close settings", onPress: () => router.back() }]}><SettingsForm email={session?.user.email} groups={groups} problem={problem} /></Screen>;
 }

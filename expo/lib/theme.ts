@@ -15,10 +15,11 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#faf5eb", foreground: "#32171d", card: "#ffffff", cardForeground: "#32171d",
-    primary: "#a92130", primaryForeground: "#ffffff", secondary: "#eee3d4", secondaryForeground: "#32171d",
-    muted: "#eee3d4", mutedForeground: "#705b51", destructive: "#b62530", destructiveForeground: "#ffffff",
-    border: "#decebd", input: "#eee3d4",
+    // Apple's own light greys, so the light app sits on the system's ground rather than a tinted one.
+    background: "#f2f2f7", foreground: "#32171d", card: "#ffffff", cardForeground: "#32171d",
+    primary: "#a92130", primaryForeground: "#ffffff", secondary: "#e5e5ea", secondaryForeground: "#32171d",
+    muted: "#e5e5ea", mutedForeground: "#636366", destructive: "#b62530", destructiveForeground: "#ffffff",
+    border: "#c6c6c8", input: "#e5e5ea",
   },
   dark: {
     background: "#1f0d12",
@@ -38,6 +39,13 @@ export const palette = {
   },
 } as const;
 
+// Apple's system colours for settings and account forms: the grouped ground, link blue and destructive red.
+// The groups themselves are drawn by the system; these only match what surrounds and tints them.
+export const apple = {
+  light: { groupedBackground: "#f2f2f7", link: "#007aff", destructive: "#ff3b30" },
+  dark: { groupedBackground: "#000000", link: "#0a84ff", destructive: "#ff453a" },
+} as const;
+
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
 
@@ -48,6 +56,10 @@ export function useAppColorScheme(): ColorScheme {
 
 export function useThemeColors(): ThemeColors {
   return palette[useAppColorScheme()];
+}
+
+export function useAppleColors() {
+  return apple[useAppColorScheme()];
 }
 
 /**

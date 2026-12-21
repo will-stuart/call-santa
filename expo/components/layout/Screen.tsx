@@ -10,7 +10,7 @@ import { HeaderActions } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
-import { space, useThemeColors } from "@/lib/theme";
+import { space, useAppleColors, useThemeColors } from "@/lib/theme";
 
 // Quick view's stand-in for the iPhone's glass back button; the phone draws the system one.
 const webBack = {
@@ -44,6 +44,10 @@ export interface ScreenProps {
   footerHeight?: number;
   /** False for a screen that fits one view and centres its content. */
   scroll?: boolean;
+  /** Apple's grouped background instead of the app's own, for settings and account screens. */
+  grouped?: boolean;
+  /** The screen is one native form: grouped background, and on the iPhone the form runs edge to edge and scrolls itself. */
+  form?: boolean;
   children: ReactNode;
 }
 
@@ -60,10 +64,16 @@ export function Screen({
   footer,
   footerKey,
   footerHeight,
-  scroll = true,
+  scroll: scrollProp = true,
+  grouped,
+  form,
   children,
 }: ScreenProps) {
   const colors = useThemeColors();
+  const system = useAppleColors();
+  const flush = Boolean(form) && Platform.OS === "ios";
+  const scroll = flush ? false : scrollProp;
+  const ground = grouped || form ? system.groupedBackground : colors.background;
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const fixed = !scroll;
@@ -72,7 +82,7 @@ export function Screen({
   const webCanGoBack = Platform.OS === "web" && router.canGoBack();
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1" style={{ backgroundColor: ground }}>
       <Stack.Screen
         options={{
           title: title ?? "",
@@ -102,7 +112,7 @@ export function Screen({
           ...(fixed
             ? { headerStyle: { backgroundColor: "transparent" } }
             : Platform.OS === "web"
-              ? { headerStyle: { backgroundColor: colors.background } }
+              ? { headerStyle: { backgroundColor: ground } }
               : {}),
         }}
       />
@@ -125,7 +135,7 @@ export function Screen({
           {children}
         </ScrollView>
       ) : (
-        <View style={[readable, { flex: 1, paddingTop: headerHeight, paddingHorizontal: space.margin }]}>
+        <View style={[readable, { flex: 1, paddingTop: headerHeight, paddingHorizontal: flush ? 0 : space.margin }]}>
           {children}
         </View>
       )}

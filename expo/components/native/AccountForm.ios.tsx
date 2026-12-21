@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { useNativeState, Form, Section, Text, TextField, SecureField, Button, HStack, Label, ProgressView } from "@expo/ui/swift-ui";
 import { accessibilityLabel, disabled, autocorrectionDisabled, keyboardType, textContentType, textInputAutocapitalization } from "@expo/ui/swift-ui/modifiers";
 import { NativeHost } from "@/components/native";
+import { useAppleColors } from "@/lib/theme";
 import type { AccountField, AccountFormProps } from "./AccountForm";
 export function AccountForm({ fields = [], notice, problem, links = [] }: AccountFormProps) {
-  return <NativeHost style={{ flex: 1 }}><Form>
+  const system = useAppleColors();
+  return <NativeHost style={{ flex: 1 }} seedColor={system.link}><Form>
     {fields.length ? <Section>{fields.map(field => <NativeAccountField key={field.label} field={field} />)}</Section> : null}
     {notice ? <Section><Text>{notice}</Text></Section> : null}
     {problem ? <Section><Text>{problem}</Text></Section> : null}

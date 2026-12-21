@@ -2,24 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. Call Santa is used by candlelight
-   and tree lights, so it is one dark storybook palette in both appearances: mulled-wine ground, cream ink, Santa's coat red. */
+/* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex. Light uses Apple's own
+   system greys; dark is the storybook palette: mulled-wine ground, cream ink, Santa's coat red. */
 @layer base {
   :root {
-    --background: 250 245 235;
+    --background: 242 242 247;
     --foreground: 50 23 29;
     --card: 255 255 255;
     --card-foreground: 50 23 29;
     --primary: 169 33 48;
     --primary-foreground: 255 255 255;
-    --secondary: 238 227 212;
+    --secondary: 229 229 234;
     --secondary-foreground: 50 23 29;
-    --muted: 238 227 212;
-    --muted-foreground: 112 91 81;
+    --muted: 229 229 234;
+    --muted-foreground: 99 99 102;
     --destructive: 182 37 48;
     --destructive-foreground: 255 255 255;
-    --border: 222 206 189;
-    --input: 238 227 212;
+    --border: 198 198 200;
+    --input: 229 229 234;
   }
 
   .dark:root {

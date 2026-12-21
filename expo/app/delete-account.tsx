@@ -63,6 +63,7 @@ export default function DeleteAccountScreen() {
 
   return (
     <Screen
+      grouped
       footer={
         <View className="gap-item">
           {planUrl ? (
