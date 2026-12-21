@@ -11,9 +11,9 @@ Use the same account and existing preferences as the website. Do not add display
 - Show a **Check your email** screen after signup when confirmation is required. Include resend confirmation and a return to sign-in. Do not treat signup alone as a signed-in session.
 - Add forgotten-password email requests, followed by a reset-password screen that accepts a verified recovery session and lets the user set and confirm a new password.
 - Handle email links when the app is already open or starts from closed. Give expired or invalid links an explanation and a way to request another.
-- Add a native person/avatar toolbar button at the top left of the idle calling screen, opening a native Settings sheet. Keep account controls out of the live call layout.
+- Add a native settings cog toolbar button at the top left of the idle calling screen, opening a native Settings sheet. Keep account controls out of the live call layout.
 - Settings shows the current account email, an **Edit account** action, and native grouped rows for Appearance, Privacy, Terms, Sign out, and Delete account. Use SwiftUI Form, Section, navigation rows, and DisclosureGroup only where content genuinely expands; do not hand-draw settings cards or chevrons.
-- Edit account contains email and password management. Whether it also contains editable names/photos is pending the avatar question; do not add profile fields or photo storage until that choice is confirmed.
+- Edit account contains email and password management only. Use the settings cog instead of an avatar; do not add names, photos, profile fields, or photo storage.
 - Present settings and account editing with system sheet/navigation behavior and native close/back/save toolbar actions, reusing the shared layout foundation. The uploaded examples are design references, not app assets; do not copy unrelated organization, event, notification, device, or public-profile features.
 - Email changes show a pending confirmation state until the service verifies the change. Signed-in password changes require the current password; recovery resets do not.
 - Retain the existing deletion flow and confirmation. Include it in regression checks without changing subscription or deletion rules in this task.
@@ -54,7 +54,7 @@ The current voice wrapper reads input and output volume from ElevenLabs. The cur
 - Before implementation, verify Lovable Cloud email authentication, confirmation settings, existing profile creation behavior, and redirect configuration. Enable email authentication idempotently; retain the current confirmation policy rather than silently turning it off.
 - Use the existing app scheme for approved mobile confirmation/recovery callbacks, with strict callback validation and the authentication SDK's supported session exchange. Keep recovery screens public and separate recovery state from ordinary signed-in account changes.
 - If an HTTPS recovery fallback is needed, add a public website `/reset-password` page that actually updates the password; never land a recovery link on the homepage without a reset form.
-- Reuse existing account/profile access rules. No identity/profile-field changes are planned unless the avatar answer changes that scope. An appearance preference may need a minimal field if no existing preference structure can hold it; verify signup provisions existing account data correctly.
+- Reuse existing account/profile access rules. No identity/profile-field changes are planned. An appearance preference may need a minimal field if no existing preference structure can hold it; verify signup provisions existing account data correctly.
 - Preserve the exact compatible LiveKit/WebRTC versions and microphone permission text. No voice-agent prompt, call limits, billing, or retention changes.
 
 ## Verification
