@@ -18,3 +18,15 @@
 - [x] Landing page rewrite (hero, features, pricing, footer)
 - [x] Header, Auth, dashboard call screen, Season Pass modal polish
 - [x] Visual check in browser (landing + auth verified)
+
+# iPhone calling app (expo/)
+- [x] Phone backend operations: call status and limits, start call (pass + Santa's instructions), log and finish call; tested with a real account
+- [x] Call screen: tap to call, ringtone, mute, hang up, time-limit cutoff (seen in Quick view; no real call placed yet)
+- [x] Native Apple parts: glass buttons, native header toolbar and menu (user request; seen in Quick view only, not on an iPhone)
+- [x] One shared screen layout (native header, title, toolbar actions, background, pinned footer) in expo/components/layout, reused by every screen (user request)
+- [x] Voice-reactive glow at the bottom of the call screen: gold follows the caller, red follows Santa (user request; live reaction not yet seen on a call)
+- [x] Dark Storybook Christmas theme, Fredoka type, app icon from the Call Santa mark
+- [ ] Phone sign-in and sign-out with the website's accounts (next message: the phone's account connection is only created when the next turn starts)
+- [ ] Opt-in "Santa Remembers" notes from phone calls
+- [ ] Sharper 1024px app icon (current one is enlarged from the 512px web icon)
+- [ ] Real voice call on an iPhone (waits on owner; needs the iPhone app rebuilt with the call engine)

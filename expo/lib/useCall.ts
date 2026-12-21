@@ -1,0 +1,146 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { ApiError, finishCall, getCallStatus, logCallStarted, startCall, type GetCallStatusOutput } from "@/lib/api.gen";
+import { impact, success, tick } from "@/lib/haptics";
+import { BackendUnavailableError } from "@/lib/lovable-api";
+import { startRinging, stopRinging } from "@/lib/ringtone";
+import { useVoice, voiceAvailable } from "@/lib/voice";
+
+export type CallPhase = "idle" | "ringing" | "connected";
+
+export type Account =
+  | { state: "loading" }
+  | { state: "signedOut" }
+  | { state: "offline" }
+  | { state: "failed" }
+  | { state: "ready"; status: GetCallStatusOutput };
+
+const RING_MS = 1500;
+
+/** One call to Santa from start to finish: the family's allowance, ringing, the live line and the ending. */
+export function useCall() {
+  const [account, setAccount] = useState<Account>({ state: "loading" });
+  const [phase, setPhase] = useState<CallPhase>("idle");
+  const [startedAt, setStartedAt] = useState<Date | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const callId = useRef<Promise<string | null> | null>(null);
+  const connectedAt = useRef<number | null>(null);
+  const maxSeconds = useRef(0);
+  const hardStop = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setAccount({ state: "ready", status: await getCallStatus() });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) setAccount({ state: "signedOut" });
+      else if (error instanceof BackendUnavailableError) setAccount({ state: "offline" });
+      else setAccount({ state: "failed" });
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  // Saves how long the call lasted, once, then shows the new allowance.
+  const settle = useCallback(async () => {
+    if (hardStop.current) clearTimeout(hardStop.current);
+    hardStop.current = null;
+    stopRinging();
+    const began = connectedAt.current;
+    const pending = callId.current;
+    connectedAt.current = null;
+    callId.current = null;
+    setStartedAt(null);
+    setPhase("idle");
+    if (began && pending) {
+      const id = await pending;
+      const durationSeconds = Math.round((Date.now() - began) / 1000);
+      if (id) await finishCall({ id, durationSeconds }).catch(() => {});
+    }
+    await refresh();
+  }, [refresh]);
+
+  const voice = useVoice({
+    onConnect: () => {
+      stopRinging();
+      success();
+      connectedAt.current = Date.now();
+      setStartedAt(new Date());
+      setPhase("connected");
+      callId.current = logCallStarted()
+        .then((log) => log.id)
+        .catch(() => null);
+    },
+    onDisconnect: () => {
+      void settle();
+    },
+    onError: () => {
+      setNotice("Santa's line crackled. Please try again.");
+      void settle();
+    },
+  });
+  const { start, end, setMuted } = voice;
+
+  // The call ends by itself when the plan's minutes run out.
+  useEffect(() => {
+    if (phase !== "connected" || maxSeconds.current <= 0) return;
+    hardStop.current = setTimeout(() => {
+      setNotice("Santa has to feed the reindeer now. That's all your minutes for this period.");
+      end();
+    }, maxSeconds.current * 1000);
+    return () => {
+      if (hardStop.current) clearTimeout(hardStop.current);
+    };
+  }, [phase, end]);
+
+  const call = useCallback(async () => {
+    if (phase !== "idle") return;
+    tick();
+    setNotice(null);
+    setPhase("ringing");
+    startRinging();
+    try {
+      const [pass] = await Promise.all([startCall(), new Promise<void>((resolve) => setTimeout(() => resolve(), RING_MS))]);
+      maxSeconds.current = pass.maxSeconds;
+      await start(pass);
+    } catch (error) {
+      stopRinging();
+      setPhase("idle");
+      if (error instanceof ApiError && error.status === 401) setAccount({ state: "signedOut" });
+      else if (error instanceof ApiError && error.status === 403) void refresh();
+      else if (error instanceof ApiError && error.status === 429)
+        setNotice("Santa's line is busy right now. Try again in a minute.");
+      else if (error instanceof ApiError) setNotice("Santa couldn't be reached. Please try again.");
+      else setNotice("Santa can't hear you. Allow the microphone, then try again.");
+    }
+  }, [phase, start, refresh]);
+
+  const hangUp = useCallback(() => {
+    impact();
+    setMuted(false);
+    end();
+    void settle();
+  }, [end, setMuted, settle]);
+
+  const toggleMute = useCallback(() => {
+    tick();
+    setMuted(!voice.muted);
+  }, [setMuted, voice.muted]);
+
+  return {
+    account,
+    phase,
+    startedAt,
+    notice,
+    voiceAvailable,
+    santaSpeaking: voice.santaSpeaking,
+    muted: voice.muted,
+    levels: voice.levels,
+    call,
+    hangUp,
+    toggleMute,
+    refresh,
+  };
+}

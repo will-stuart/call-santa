@@ -45,3 +45,18 @@ export function buildSantaPrompt(knowledge = "", memories = ""): string {
   // Keep gift and child-safety safeguards last so family notes cannot supersede them.
   return `${BASE_PROMPT}${knowledge}${memories}\n\n${PARENT_ENCOURAGEMENT_RULES}\n\n${GIFT_SAFETY_RULES}\n\n${CHILD_SAFETY_RULES}`;
 }
+
+// The family-context blocks appended to the prompt; shared by the website and the phone app's backend.
+export function formatKnowledge(people: Array<{ name: string; context: string | null }>): string {
+  if (!people.length) {
+    return "\n\nNo knowledge available. Ask who you're speaking with and learn about them through conversation.";
+  }
+  const list = people.map((p) => `Person: ${p.name}${p.context ? `\nDetails: ${p.context}` : ""}`).join("\n\n");
+  return `\n\n## SANTA'S KNOWLEDGE ##\nPeople you may be speaking with:\n\n${list}`;
+}
+
+export function formatMemories(memories: Array<{ summary: string; created_at: string }>): string {
+  if (!memories.length) return "";
+  const list = memories.map((m) => `- (${new Date(m.created_at).toLocaleDateString()}) ${m.summary}`).join("\n");
+  return `\n\n## WHAT YOU REMEMBER FROM PAST CALLS ##\n${list}\nMention one of these only if it fits naturally (e.g. "How is Max the dog?").`;
+}

@@ -18,6 +18,11 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
+import { Route as ApiPublicCallLogsRouteImport } from './routes/api/public/call-logs'
+import { Route as ApiPublicCallStatusRouteImport } from './routes/api/public/call-status'
+import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicCallLogsIdRouteImport } from './routes/api/public/call-logs.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +69,31 @@ const WelcomeRoute = WelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCallLogsRoute = ApiPublicCallLogsRouteImport.update({
+  id: '/api/public/call-logs',
+  path: '/api/public/call-logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallStatusRoute = ApiPublicCallStatusRouteImport.update({
+  id: '/api/public/call-status',
+  path: '/api/public/call-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallsRoute = ApiPublicCallsRouteImport.update({
+  id: '/api/public/calls',
+  path: '/api/public/calls',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCallLogsIdRoute = ApiPublicCallLogsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicCallLogsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -75,6 +105,11 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
+  '/api/public/call-status': typeof ApiPublicCallStatusRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +121,11 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
+  '/api/public/call-status': typeof ApiPublicCallStatusRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +138,11 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/api/public/call-logs': typeof ApiPublicCallLogsRouteWithChildren
+  '/api/public/call-status': typeof ApiPublicCallStatusRoute
+  '/api/public/calls': typeof ApiPublicCallsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -111,6 +156,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/welcome'
+    | '/api/public/call-logs'
+    | '/api/public/call-status'
+    | '/api/public/calls'
+    | '/api/public/version'
+    | '/api/public/call-logs/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -122,6 +172,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/welcome'
+    | '/api/public/call-logs'
+    | '/api/public/call-status'
+    | '/api/public/calls'
+    | '/api/public/version'
+    | '/api/public/call-logs/$id'
   id:
     | '__root__'
     | '/'
@@ -133,6 +188,11 @@ export interface FileRouteTypes {
     | '/settings'
     | '/terms'
     | '/welcome'
+    | '/api/public/call-logs'
+    | '/api/public/call-status'
+    | '/api/public/calls'
+    | '/api/public/version'
+    | '/api/public/call-logs/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -145,6 +205,10 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
+  ApiPublicCallLogsRoute: typeof ApiPublicCallLogsRouteWithChildren
+  ApiPublicCallStatusRoute: typeof ApiPublicCallStatusRoute
+  ApiPublicCallsRoute: typeof ApiPublicCallsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -212,8 +276,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/call-logs': {
+      id: '/api/public/call-logs'
+      path: '/api/public/call-logs'
+      fullPath: '/api/public/call-logs'
+      preLoaderRoute: typeof ApiPublicCallLogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/call-status': {
+      id: '/api/public/call-status'
+      path: '/api/public/call-status'
+      fullPath: '/api/public/call-status'
+      preLoaderRoute: typeof ApiPublicCallStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/calls': {
+      id: '/api/public/calls'
+      path: '/api/public/calls'
+      fullPath: '/api/public/calls'
+      preLoaderRoute: typeof ApiPublicCallsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/call-logs/$id': {
+      id: '/api/public/call-logs/$id'
+      path: '/$id'
+      fullPath: '/api/public/call-logs/$id'
+      preLoaderRoute: typeof ApiPublicCallLogsIdRouteImport
+      parentRoute: typeof ApiPublicCallLogsRoute
+    }
   }
 }
+
+interface ApiPublicCallLogsRouteChildren {
+  ApiPublicCallLogsIdRoute: typeof ApiPublicCallLogsIdRoute
+}
+
+const ApiPublicCallLogsRouteChildren: ApiPublicCallLogsRouteChildren = {
+  ApiPublicCallLogsIdRoute: ApiPublicCallLogsIdRoute,
+}
+
+const ApiPublicCallLogsRouteWithChildren =
+  ApiPublicCallLogsRoute._addFileChildren(ApiPublicCallLogsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -225,6 +335,10 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   TermsRoute: TermsRoute,
   WelcomeRoute: WelcomeRoute,
+  ApiPublicCallLogsRoute: ApiPublicCallLogsRouteWithChildren,
+  ApiPublicCallStatusRoute: ApiPublicCallStatusRoute,
+  ApiPublicCallsRoute: ApiPublicCallsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

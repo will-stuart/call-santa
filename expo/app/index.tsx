@@ -1,14 +1,133 @@
-import { View } from "react-native";
+import { Image } from "expo-image";
+import * as WebBrowser from "expo-web-browser";
+import { Text, View } from "react-native";
 
-import { Text } from "@/components/ui/Text";
+import { Screen } from "@/components/layout";
+import { LiveTime } from "@/components/native";
+import type { HeaderAction } from "@/components/native/types";
+import { GlassButton } from "@/components/ui/GlassButton";
+import { VoiceGlow } from "@/components/VoiceGlow";
+import { fonts, useThemeColors } from "@/lib/theme";
+import { useCall, type Account } from "@/lib/useCall";
 
-export default function HomeScreen() {
+const wordmark = require("../assets/wordmark.png");
+
+function allowance(account: Account): string {
+  switch (account.state) {
+    case "loading":
+      return "Checking with the North Pole…";
+    case "signedOut":
+      return "Sign in on this phone to call Santa.";
+    case "offline":
+      return "Santa's line isn't connected in this preview.";
+    case "failed":
+      return "The North Pole didn't answer.";
+    case "ready": {
+      const s = account.status;
+      if (s.unlimited) return "Unlimited calls";
+      if (s.blockedBy === "calls") return `All ${s.callsLimit} calls used`;
+      if (s.blockedBy === "minutes") return `All ${s.minutesLimit} minutes used`;
+      const calls = s.callsLimit - s.callsUsed;
+      const minutes = Math.round((s.minutesLimit - s.minutesUsed) * 10) / 10;
+      return `${calls} ${calls === 1 ? "call" : "calls"} and ${minutes} ${minutes === 1 ? "minute" : "minutes"} left`;
+    }
+  }
+}
+
+export default function CallScreen() {
+  const colors = useThemeColors();
+  const c = useCall();
+  const live = c.phase === "connected";
+  const ready = c.account.state === "ready" ? c.account.status : null;
+  const manageUrl = ready?.manageUrl;
+
+  const actions: HeaderAction[] = manageUrl
+    ? [
+        {
+          icon: "ellipsis.circle",
+          label: "More",
+          menu: [
+            {
+              label: "Family notes and plan",
+              icon: "person.2",
+              onPress: () => void WebBrowser.openBrowserAsync(manageUrl),
+            },
+          ],
+        },
+      ]
+    : [];
+
+  const line = live
+    ? c.muted
+      ? "Santa can't hear you"
+      : c.santaSpeaking
+        ? "Santa is talking"
+        : "Santa is listening"
+    : c.phase === "ringing"
+      ? "Ringing the North Pole…"
+      : allowance(c.account);
+
+  const canCall = ready?.canCall === true && c.voiceAvailable;
+
   return (
-    <View className="flex-1 items-center justify-center bg-background p-6">
-      <Text variant="title" className="mb-3 text-center">
-        Your app will live here
-      </Text>
-      <Text className="text-center text-muted-foreground">Ask Lovable to build it</Text>
-    </View>
+    <Screen
+      scroll={false}
+      actions={actions}
+      background={<VoiceGlow live={live} levels={c.levels} />}
+      footer={
+        live ? (
+          <View className="flex-row items-center justify-center gap-item">
+            <GlassButton
+              label={c.muted ? "Unmute" : "Mute"}
+              systemImage={c.muted ? "mic.slash.fill" : "mic.fill"}
+              onPress={c.toggleMute}
+            />
+            <GlassButton label="Hang up" systemImage="phone.down.fill" prominent tint={colors.destructive} onPress={c.hangUp} />
+          </View>
+        ) : c.phase === "ringing" ? (
+          <GlassButton label="Cancel" systemImage="phone.down.fill" fullWidth onPress={c.hangUp} />
+        ) : canCall ? (
+          <GlassButton label="Call Santa" systemImage="phone.fill" prominent fullWidth onPress={() => void c.call()} />
+        ) : c.account.state === "failed" ? (
+          <GlassButton label="Try again" systemImage="arrow.clockwise" fullWidth onPress={() => void c.refresh()} />
+        ) : ready && !ready.canCall && manageUrl ? (
+          <GlassButton
+            label={ready.plan === "seasonPass" ? "See your plan" : "Get a Season Pass"}
+            systemImage="arrow.up.right"
+            fullWidth
+            onPress={() => void WebBrowser.openBrowserAsync(manageUrl)}
+          />
+        ) : null
+      }
+    >
+      <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
+        <Image
+          source={wordmark}
+          accessibilityLabel="Call Santa"
+          contentFit="contain"
+          style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
+        />
+        <Text
+          accessibilityLiveRegion="polite"
+          className="text-center text-foreground"
+          style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28 }}
+        >
+          {line}
+        </Text>
+        {live && c.startedAt ? (
+          <LiveTime date={c.startedAt} format="timer" size={17} color={colors.mutedForeground} />
+        ) : null}
+        {!live && c.phase === "idle" && ready && !c.voiceAvailable ? (
+          <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+            Calls need the latest version of this app.
+          </Text>
+        ) : null}
+        {c.notice ? (
+          <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
+            {c.notice}
+          </Text>
+        ) : null}
+      </View>
+    </Screen>
   );
 }

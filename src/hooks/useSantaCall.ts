@@ -6,7 +6,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCallLimits } from "./useCallLimits";
 import { useSubscription } from "./useSubscription";
 import { toast } from "sonner";
-import { buildSantaPrompt } from "@/lib/santaPrompt";
+import { buildSantaPrompt, formatKnowledge, formatMemories } from "@/lib/santaPrompt";
+import { pickFirstMessage } from "@/lib/santaGreetings";
 import { summarizeCall } from "@/lib/summarizeCall.functions";
 
 export type CallStatus = "idle" | "ringing" | "connected" | "ending";
@@ -21,22 +22,13 @@ export type CallLimitExceeded = {
 
 type TranscriptLine = { role: "child" | "santa"; text: string };
 
-const FIRST_MESSAGES = [
-  "[laughs] Ho ho ho! Well, well, well... look who's calling Santa! Is that one of my favourite children on the line?",
-  "Merry Christmas! Santa here! I was just checking my nice list and thinking about you!",
-  "[laughs] Ho ho hoooo! This is Santa Claus, calling all the way from the North Pole! The elves told me you might call!",
-  "Well hello there! Santa was just feeding the reindeer when you called. I'm so happy to hear from you!",
-  "Ho ho ho! Santa speaking! I've been hoping you'd call - I have my big book of wishes right here!",
-  "Why hello! [chuckles] Santa just came in from checking on Rudolph. His nose is shining extra bright today!",
-  "[laughs] Ho ho ho! Is that who I think it is? Santa was just wrapping presents and hoping you'd give me a call!",
-];
 
 const RING_MS = 1500;
 
 export function useSantaCall() {
   const [callStatus, setCallStatus] = useState<CallStatus>("idle");
-  const [childrenContext, setChildrenContext] = useState<string>("");
-  const [memoriesContext, setMemoriesContext] = useState<string>("");
+  const [knowledge, setKnowledge] = useState<string>(() => formatKnowledge([]));
+  const [memories, setMemories] = useState<string>("");
   const [pushToTalk, setPushToTalkState] = useState(false);
   const { user } = useAuth();
   const { checkCallLimits, logCall, updateCallDuration } = useCallLimits();
@@ -68,12 +60,8 @@ export function useSantaCall() {
         supabase.from("santa_memories").select("summary, created_at").eq("user_id", user.id)
           .order("created_at", { ascending: false }).limit(8),
       ]);
-      if (kids?.length) {
-        setChildrenContext(kids.map((e) => `Person: ${e.name}${e.context ? `\nDetails: ${e.context}` : ""}`).join("\n\n"));
-      }
-      if (mems?.length) {
-        setMemoriesContext(mems.map((m) => `- (${new Date(m.created_at).toLocaleDateString()}) ${m.summary}`).join("\n"));
-      }
+      setKnowledge(formatKnowledge(kids ?? []));
+      setMemories(formatMemories(mems ?? []));
     })();
   }, [user]);
 
@@ -175,13 +163,7 @@ export function useSantaCall() {
       }
       if (!data?.token) throw new Error("Could not connect to Santa. Please try again!");
 
-      const firstMessage = FIRST_MESSAGES[Math.floor(Math.random() * FIRST_MESSAGES.length)];
-      const knowledge = childrenContext
-        ? `\n\n## SANTA'S KNOWLEDGE ##\nPeople you may be speaking with:\n\n${childrenContext}`
-        : "\n\nNo knowledge available. Ask who you're speaking with and learn about them through conversation.";
-      const memories = memoriesContext
-        ? `\n\n## WHAT YOU REMEMBER FROM PAST CALLS ##\n${memoriesContext}\nMention one of these only if it fits naturally (e.g. "How is Max the dog?").`
-        : "";
+      const firstMessage = pickFirstMessage();
 
       await conversation.startSession({
         conversationToken: data.token,
@@ -206,7 +188,7 @@ export function useSantaCall() {
       toast.error(msg);
       return { exceeded: false };
     }
-  }, [conversation, ringAudio, stopRing, childrenContext, memoriesContext, checkCallLimits, isPremium, subscriptionEnd, isUnlimited, setMuted]);
+  }, [conversation, ringAudio, stopRing, knowledge, memories, checkCallLimits, isPremium, subscriptionEnd, isUnlimited, setMuted]);
 
   const endCall = useCallback(async () => {
     setCallStatus("ending");

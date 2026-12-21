@@ -17,3 +17,9 @@
 - Server logic that only needs the caller's own access runs as server functions in `src/lib/*.functions.ts` (auth via `attachSupabaseAuth` in `src/start.ts`); anything needing the service-role key stays in `supabase/functions/`. Why: the service-role key is not available to the site's own runtime.
 - Styling is Tailwind v4 with tokens in `src/styles.css` (oklch values, `color-mix` for alpha); there is no `tailwind.config.ts`. Why: v4 is configured in CSS.
 - No service worker is registered; `public/sw.js` is a kill-switch for old installs and must stay at that path. Why: returning visitors' browsers only replace the old offline cache by re-fetching the same URL.
+
+## Phone app
+- The iPhone app lives in `expo/` (Expo Router) and is calling-only; family context, billing and settings stay on the website. Why: the owner wants a lightweight native caller beside the web app.
+- The phone reads and writes only through operations in `src/routes/api/public/` (generated client `expo/lib/api.gen.ts`); call limits for it live in `src/lib/santa-call.server.ts` and reuse `buildSantaPrompt`. Why: installed builds depend on that contract, and the server must enforce limits the phone cannot be trusted with.
+- Every phone screen is built in `Screen` from `expo/components/layout` (native header, toolbar actions, background, footer); do not hand-build headers per screen. Why: owner asked for one reusable foundation.
+- The voice engine and ringtone load behind native-module checks in `expo/lib/voice.tsx` and `expo/lib/ringtone.ts`. Why: a missing native module crashes the app at launch.
