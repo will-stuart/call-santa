@@ -4,6 +4,7 @@ import { ApiError, finishCall, getCallStatus, logCallStarted, startCall, type Ge
 import { impact, success, tick } from "@/lib/haptics";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import { startRinging, stopRinging } from "@/lib/ringtone";
+import { SAMPLE_CALL_ELAPSED_MS, sampleCallStatus, sampleDataOn, sampleLevels } from "@/lib/sample-data";
 import { useVoice, voiceAvailable } from "@/lib/voice";
 
 export type CallPhase = "idle" | "ringing" | "connected" | "ended";
@@ -31,10 +32,21 @@ export function useCall() {
   const maxSeconds = useRef(0);
   const hardStop = useRef<ReturnType<typeof setTimeout> | null>(null);
   const settling = useRef(false);
+  const sampleRing = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
+    if (sampleDataOn()) {
+      setAccount({ state: "ready", status: sampleCallStatus });
+      return;
+    }
     try {
-      setAccount({ state: "ready", status: await getCallStatus() });
+      const status = await getCallStatus();
+      // A website that hasn't been published with the phone's operations answers with a page, not an allowance.
+      if (typeof status?.canCall !== "boolean" || typeof status.callsLimit !== "number") {
+        setAccount({ state: "failed" });
+        return;
+      }
+      setAccount({ state: "ready", status });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setAccount({ state: "signedOut" });
       else if (error instanceof BackendUnavailableError) setAccount({ state: "offline" });
@@ -117,6 +129,17 @@ export function useCall() {
   const call = useCallback(async () => {
     if (phase !== "idle") return;
     tick();
+    // Store screenshots: a pretend call that rings, then shows the live line. No one is called and nothing is saved.
+    if (sampleDataOn()) {
+      setNotice(null);
+      setPhase("ringing");
+      sampleRing.current = setTimeout(() => {
+        sampleRing.current = null;
+        setStartedAt(new Date(Date.now() - SAMPLE_CALL_ELAPSED_MS));
+        setPhase("connected");
+      }, RING_MS);
+      return;
+    }
     if (!voiceAvailable) {
       setNotice("Santa can only pick up in the installed iPhone app.");
       return;
@@ -142,6 +165,8 @@ export function useCall() {
 
   const hangUp = useCallback(() => {
     impact();
+    if (sampleRing.current) clearTimeout(sampleRing.current);
+    sampleRing.current = null;
     setMuted(false);
     end();
     void settle();
@@ -161,15 +186,17 @@ export function useCall() {
     setMuted(true);
   }, [setMuted]);
 
+  const pretend = sampleDataOn() && phase === "connected";
+
   return {
     account,
     phase,
     startedAt,
     notice,
     voiceAvailable,
-    santaSpeaking: voice.santaSpeaking,
+    santaSpeaking: pretend ? true : voice.santaSpeaking,
     muted: voice.muted,
-    levels: voice.levels,
+    levels: pretend ? sampleLevels : voice.levels,
     call,
     hangUp,
     toggleMute,

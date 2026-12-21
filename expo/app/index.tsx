@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
@@ -12,6 +12,7 @@ import { CallButton } from "@/components/call/CallButton";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
+import { applySampleDataParam } from "@/lib/sample-data";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { fonts, phone, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
@@ -47,13 +48,15 @@ export default function CallScreen() {
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id ?? null;
   const { reload } = c;
+  // Store screenshots open this screen with `lovable-sample-data=1` to show a made-up family.
+  const sample = applySampleDataParam(useLocalSearchParams()["lovable-sample-data"]);
 
   // Signing in or out on this phone changes whose allowance is shown. Wait until the phone knows who is signed in,
   // so the Sign in button never flashes up for someone who already is.
   useEffect(() => {
     if (sessionLoading) return;
     void reload();
-  }, [userId, sessionLoading, reload]);
+  }, [userId, sessionLoading, reload, sample]);
   const loading = sessionLoading || c.account.state === "loading";
   const live = c.phase === "connected";
   const ready = c.account.state === "ready" ? c.account.status : null;
@@ -176,8 +179,8 @@ export default function CallScreen() {
             key={line}
             entering={FadeIn.duration(260)}
             accessibilityLiveRegion="polite"
-            className="text-center text-foreground"
-            style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28 }}
+            // Animated.Text takes no className, so the colour and alignment are set here.
+            style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28, color: colors.foreground, textAlign: "center" }}
           >
             {line}
           </Animated.Text>

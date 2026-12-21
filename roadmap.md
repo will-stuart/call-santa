@@ -37,3 +37,5 @@
 - [ ] Opt-in "Santa Remembers" notes from phone calls
 - [ ] Sharper 1024px app icon (current one is enlarged from the 512px web icon)
 - [ ] Real voice call on an iPhone (waits on owner; needs the iPhone app rebuilt with the call engine)
+- [ ] Installed app shows "NaN calls" and no buttons: the published website predates the phone's operations. Waits on owner publishing the website; app now shows a Try again state instead (fix needs a new app build)
+- [x] App Store screenshot of the call screen: expo/assets/app-store/screenshot-1.png, captured in Quick view with a made-up family because the simulated iPhone could not open the sample link (user request)
