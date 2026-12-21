@@ -78,7 +78,8 @@ function navigationTheme(scheme: ColorScheme, base: Theme): Theme {
     colors: {
       primary: colors.primary,
       background: colors.background,
-      card: colors.card,
+      // The bar takes the screen's own colour, so only the glass buttons float on it.
+      card: colors.background,
       text: colors.foreground,
       border: colors.border,
       notification: colors.destructive,

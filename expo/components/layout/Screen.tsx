@@ -1,13 +1,29 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import type { ReactNode } from "react";
-import { Platform, ScrollView, View } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { Platform, Pressable, ScrollView, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { readable } from "@/lib/layout";
+import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+
+// Quick view's stand-in for the iPhone's glass back button; the phone draws the system one.
+const webBack = {
+  width: 44,
+  height: 44,
+  borderRadius: 22,
+  marginLeft: 16,
+  alignItems: "center",
+  justifyContent: "center",
+  borderWidth: 1,
+  borderColor: "rgba(255,255,255,0.14)",
+  backgroundColor: "rgba(255,255,255,0.08)",
+  backdropFilter: "blur(14px) saturate(1.6)",
+} as ViewStyle;
 
 export interface ScreenProps {
   /** Shown in the native bar; leave out on a screen whose content names it. */
@@ -34,6 +50,8 @@ export function Screen({ title, largeTitle, actions, background, footer, scroll 
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const fixed = !scroll;
+  const router = useRouter();
+  const webCanGoBack = Platform.OS === "web" && router.canGoBack();
 
   return (
     <View className="flex-1 bg-background">
@@ -44,6 +62,21 @@ export function Screen({ title, largeTitle, actions, background, footer, scroll 
           // A fixed screen lets its background run under a clear bar; a scrolling one keeps the system's bar.
           headerTransparent: fixed,
           headerShadowVisible: false,
+          ...(webCanGoBack
+            ? {
+                headerLeft: () => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Back"
+                    onPress={() => router.back()}
+                    className="active:opacity-70"
+                    style={webBack}
+                  >
+                    <SymbolView {...symbolProps("chevron.left")} size={22} tintColor={colors.foreground} />
+                  </Pressable>
+                ),
+              }
+            : {}),
           ...(fixed
             ? { headerStyle: { backgroundColor: "transparent" } }
             : Platform.OS === "web"
