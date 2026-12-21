@@ -3,12 +3,14 @@ import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
 import { Screen } from "@/components/layout";
 import { LiveTime } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { CallButton } from "@/components/call/CallButton";
 import { GlassButton } from "@/components/ui/GlassButton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { signOut, useSession } from "@/lib/supabase-auth";
 import { fonts, phone, useThemeColors } from "@/lib/theme";
@@ -42,14 +44,17 @@ export default function CallScreen() {
   const colors = useThemeColors();
   const c = useCall();
   const router = useRouter();
-  const { session } = useSession();
+  const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id ?? null;
-  const { refresh } = c;
+  const { reload } = c;
 
-  // Signing in or out on this phone changes whose allowance is shown.
+  // Signing in or out on this phone changes whose allowance is shown. Wait until the phone knows who is signed in,
+  // so the Sign in button never flashes up for someone who already is.
   useEffect(() => {
-    void refresh();
-  }, [userId, refresh]);
+    if (sessionLoading) return;
+    void reload();
+  }, [userId, sessionLoading, reload]);
+  const loading = sessionLoading || c.account.state === "loading";
   const live = c.phase === "connected";
   const ready = c.account.state === "ready" ? c.account.status : null;
   const manageUrl = ready?.manageUrl;
@@ -83,7 +88,22 @@ export default function CallScreen() {
         : "Santa is listening"
     : c.phase === "ringing"
       ? "Ringing the North Pole…"
-      : allowance(c.account);
+      : c.phase === "ended"
+        ? "Call ended"
+        : allowance(c.account);
+
+  const idle = c.phase === "idle" && !loading;
+  const footerKey = live
+    ? "live"
+    : c.phase === "ringing"
+      ? "ringing"
+      : !idle
+        ? "none"
+        : c.account.state === "ready"
+          ? ready?.canCall
+            ? "call"
+            : "plan"
+          : c.account.state;
 
   const canCall = ready?.canCall === true;
 
@@ -91,7 +111,9 @@ export default function CallScreen() {
     <Screen
       scroll={false}
       actions={actions}
-      background={<VoiceGlow live={live} levels={c.levels} />}
+      background={<VoiceGlow active={live || c.phase === "ringing"} live={live} levels={c.levels} />}
+      footerKey={footerKey}
+      footerHeight={116}
       footer={
         live ? (
           <View className="flex-row items-end justify-center gap-item">
@@ -116,7 +138,7 @@ export default function CallScreen() {
           <View className="items-center">
             <CallButton label="Hang up" icon="phone.down.fill" android="call_end" color={phone.end} onPress={c.hangUp} />
           </View>
-        ) : canCall ? (
+        ) : !idle ? null : canCall ? (
           <View className="items-center">
             <CallButton label="Call Santa" icon="phone.fill" android="call" color={phone.answer} size={84} onPress={() => void c.call()} />
           </View>
@@ -141,17 +163,23 @@ export default function CallScreen() {
           contentFit="contain"
           style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
         />
-        <Text
-          accessibilityLiveRegion="polite"
-          className="text-center text-foreground"
-          style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28 }}
-        >
-          {line}
-        </Text>
+        {loading && c.phase === "idle" ? (
+          <Skeleton accessibilityLabel="Checking with the North Pole" style={{ width: 220, height: 28 }} />
+        ) : (
+          <Animated.Text
+            key={line}
+            entering={FadeIn.duration(260)}
+            accessibilityLiveRegion="polite"
+            className="text-center text-foreground"
+            style={{ fontFamily: fonts.medium, fontSize: 22, lineHeight: 28 }}
+          >
+            {line}
+          </Animated.Text>
+        )}
         {live && c.startedAt ? (
           <LiveTime date={c.startedAt} format="timer" size={17} color={colors.mutedForeground} />
         ) : null}
-        {!live && c.phase === "idle" && ready && !c.voiceAvailable ? (
+        {idle && ready && !c.voiceAvailable ? (
           <Text className="text-center text-muted-foreground" style={{ fontFamily: fonts.regular, fontSize: 15, lineHeight: 20 }}>
             Calls need the latest version of this app.
           </Text>

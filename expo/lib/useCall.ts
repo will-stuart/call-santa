@@ -6,7 +6,7 @@ import { BackendUnavailableError } from "@/lib/lovable-api";
 import { startRinging, stopRinging } from "@/lib/ringtone";
 import { useVoice, voiceAvailable } from "@/lib/voice";
 
-export type CallPhase = "idle" | "ringing" | "connected";
+export type CallPhase = "idle" | "ringing" | "connected" | "ended";
 
 export type Account =
   | { state: "loading" }
@@ -16,6 +16,8 @@ export type Account =
   | { state: "ready"; status: GetCallStatusOutput };
 
 const RING_MS = 1500;
+// How long "Call ended" stays up, so the screen settles instead of snapping back.
+const ENDED_MS = 1400;
 
 /** One call to Santa from start to finish: the family's allowance, ringing, the live line and the ending. */
 export function useCall() {
@@ -28,6 +30,7 @@ export function useCall() {
   const connectedAt = useRef<number | null>(null);
   const maxSeconds = useRef(0);
   const hardStop = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settling = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -39,12 +42,16 @@ export function useCall() {
     }
   }, []);
 
-  useEffect(() => {
-    void refresh();
+  // A different person on this phone: show the loading state, not the last person's allowance.
+  const reload = useCallback(async () => {
+    setAccount({ state: "loading" });
+    await refresh();
   }, [refresh]);
 
   // Saves how long the call lasted, once, then shows the new allowance.
   const settle = useCallback(async () => {
+    if (settling.current) return;
+    settling.current = true;
     if (hardStop.current) clearTimeout(hardStop.current);
     hardStop.current = null;
     stopRinging();
@@ -53,13 +60,25 @@ export function useCall() {
     connectedAt.current = null;
     callId.current = null;
     setStartedAt(null);
-    setPhase("idle");
-    if (began && pending) {
-      const id = await pending;
-      const durationSeconds = Math.round((Date.now() - began) / 1000);
-      if (id) await finishCall({ id, durationSeconds }).catch(() => {});
+    try {
+      if (!began) {
+        setPhase("idle");
+        await refresh();
+        return;
+      }
+      // Hold "Call ended" until the new allowance is known, so the numbers never flick from old to new.
+      setPhase("ended");
+      const held = new Promise<void>((resolve) => setTimeout(() => resolve(), ENDED_MS));
+      if (pending) {
+        const id = await pending;
+        const durationSeconds = Math.round((Date.now() - began) / 1000);
+        if (id) await finishCall({ id, durationSeconds }).catch(() => {});
+      }
+      await Promise.all([refresh(), held]);
+      setPhase("idle");
+    } finally {
+      settling.current = false;
     }
-    await refresh();
   }, [refresh]);
 
   const voice = useVoice({
@@ -157,5 +176,6 @@ export function useCall() {
     talkStart,
     talkEnd,
     refresh,
+    reload,
   };
 }

@@ -3,6 +3,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import type { ReactNode } from "react";
 import { SymbolView } from "expo-symbols";
 import { Platform, Pressable, ScrollView, View, type ViewStyle } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeaderActions } from "@/components/native";
@@ -36,6 +37,10 @@ export interface ScreenProps {
   background?: ReactNode;
   /** Pinned to the bottom, above the home indicator: the screen's main action. */
   footer?: ReactNode;
+  /** Names what the footer holds now. When it changes, the new footer fades in instead of snapping. */
+  footerKey?: string;
+  /** Room kept for the footer even while it is empty, so the content above never jumps as buttons come and go. */
+  footerHeight?: number;
   /** False for a screen that fits one view and centres its content. */
   scroll?: boolean;
   children: ReactNode;
@@ -45,7 +50,17 @@ export interface ScreenProps {
  * The frame every screen is built in: the native header with its title and toolbar actions, the safe areas, one
  * readable content column with the app's margins, an optional full-bleed background and a pinned footer.
  */
-export function Screen({ title, largeTitle, actions, background, footer, scroll = true, children }: ScreenProps) {
+export function Screen({
+  title,
+  largeTitle,
+  actions,
+  background,
+  footer,
+  footerKey,
+  footerHeight,
+  scroll = true,
+  children,
+}: ScreenProps) {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -106,14 +121,20 @@ export function Screen({ title, largeTitle, actions, background, footer, scroll 
           {children}
         </View>
       )}
-      {footer ? (
+      {footer || footerHeight ? (
         <View
           style={[
             readable,
             { paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + space.inset },
           ]}
         >
-          {footer}
+          <View style={{ minHeight: footerHeight, justifyContent: "flex-end" }}>
+            {footer ? (
+              <Animated.View key={footerKey ?? "footer"} entering={FadeIn.duration(260)}>
+                {footer}
+              </Animated.View>
+            ) : null}
+          </View>
         </View>
       ) : null}
     </View>

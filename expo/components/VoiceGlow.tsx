@@ -1,60 +1,70 @@
-import { LinearGradient } from "expo-linear-gradient";
+import { Canvas, Fill, Shader } from "@shopify/react-native-skia";
 import { useEffect } from "react";
-import { useWindowDimensions, View } from "react-native";
-import Animated, {
-  cancelAnimation,
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from "react-native-reanimated";
+import { useWindowDimensions } from "react-native";
+import Animated, { FadeIn, FadeOut, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { useReduceMotion } from "@/lib/motion";
+import { useSceneClock } from "@/components/ui/scene";
+import { compileShader } from "@/components/ui/skia";
 import { lights } from "@/lib/theme";
 
 export interface VoiceGlowProps {
-  /** A call is live: the glow follows the voices. Otherwise it rests low and breathes. */
+  /** Show the light: true from the first ring until the call ends. Off the call there is no glow. */
+  active: boolean;
+  /** The call is connected: the light follows the voices. While ringing it only ripples low. */
   live: boolean;
   /** Loudness of each side right now, 0 to 1. */
   levels: () => { caller: number; santa: number };
 }
 
-// rgba() strings: an 8-digit hex is not read the same way on every platform.
-function soft(hex: string, alpha: number): string {
+function rgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
-const clear = (hex: string) => soft(hex, 0);
+
+// Two lights rising from the bottom edge. Each has its own top line, which is not level: it is a sum of waves that
+// travel across the screen at speeds that never line up, so the light is taller in some places than others and the
+// tall places drift sideways. A louder voice lifts the whole line and deepens its waves.
+const glow = compileShader(
+  "voice glow",
+  `uniform float2 res;
+uniform float t;
+uniform float caller;
+uniform float santa;
+uniform float3 gold;
+uniform float3 coat;
+
+float waves(float u, float t, float a, float b, float c) {
+  return 0.46 * sin(u * 5.3 + t * a) + 0.32 * sin(u * 9.7 - t * b + 1.7) + 0.22 * sin(u * 2.6 + t * c + 4.1);
+}
+
+half4 main(float2 xy) {
+  float u = xy.x / res.x;
+  float d = res.y - xy.y;
+  float wS = waves(u, t, 0.71, 1.13, 0.37);
+  float wC = waves(1.0 - u, t + 9.0, 1.31, 0.83, 0.53);
+  float hS = res.y * (0.15 + 0.30 * santa) * (1.0 + (0.22 + 0.36 * santa) * wS);
+  float hC = res.y * (0.09 + 0.34 * caller) * (1.0 + (0.22 + 0.36 * caller) * wC);
+  float aS = exp(-(d * d) / (hS * hS) * 2.4) * (0.50 + 0.45 * santa);
+  float aC = exp(-(d * d) / (hC * hC) * 2.4) * (0.30 + 0.65 * caller);
+  float a = 1.0 - (1.0 - aS) * (1.0 - aC);
+  float3 c = (coat * aS + gold * aC) / max(aS + aC, 0.0001);
+  return half4(c * a, a);
+}`,
+);
+
+const coat = rgb(lights.coat);
+const gold = rgb(lights.gold);
 
 /**
- * The light at the bottom of the call screen. Candle gold rises with the caller's voice and Santa's coat red
- * with his, so the screen shows who is being heard. Decoration only: it takes no touches and is hidden from VoiceOver.
+ * The light at the bottom of the call screen, shown only during a call. Candle gold rises with the caller's voice
+ * and Santa's coat red with his, so the screen shows who is being heard. Decoration only: it takes no touches and
+ * is hidden from VoiceOver.
  */
-export function VoiceGlow({ live, levels }: VoiceGlowProps) {
-  const { height } = useWindowDimensions();
-  const reduceMotion = useReduceMotion();
-  const band = Math.round(height * 0.62);
+export function VoiceGlow({ active, live, levels }: VoiceGlowProps) {
+  const { width, height } = useWindowDimensions();
+  const t = useSceneClock(3);
   const caller = useSharedValue(0);
   const santa = useSharedValue(0);
-  const breath = useSharedValue(0);
-
-  // At rest the glow breathes slowly, like tree lights.
-  useEffect(() => {
-    if (reduceMotion) {
-      breath.value = 0.5;
-      return;
-    }
-    breath.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 3200, easing: Easing.inOut(Easing.sin) }),
-        withTiming(0, { duration: 3200, easing: Easing.inOut(Easing.sin) }),
-      ),
-      -1,
-    );
-    return () => cancelAnimation(breath);
-  }, [breath, reduceMotion]);
 
   // During a call, read both voices every frame and let the light chase them.
   useEffect(() => {
@@ -75,32 +85,30 @@ export function VoiceGlow({ live, levels }: VoiceGlowProps) {
     return () => cancelAnimationFrame(frame);
   }, [live, levels, caller, santa]);
 
-  const goldStyle = useAnimatedStyle(() => ({
-    opacity: 0.5 + caller.value * 0.5,
-    transform: [{ translateY: band * (0.72 - caller.value * 0.55) }],
-  }));
-  const coatStyle = useAnimatedStyle(() => ({
-    opacity: 0.6 + breath.value * 0.2 + santa.value * 0.2,
-    transform: [{ translateY: band * (0.5 - breath.value * 0.05 - santa.value * 0.42) }],
+  const uniforms = useDerivedValue(() => ({
+    res: [width, height],
+    t: t.value,
+    caller: caller.value,
+    santa: santa.value,
+    gold,
+    coat,
   }));
 
-  const layer = { position: "absolute", left: 0, right: 0, bottom: 0, height: band } as const;
+  if (!active) return null;
   return (
-    <View
+    <Animated.View
+      entering={FadeIn.duration(600)}
+      exiting={FadeOut.duration(400)}
+      pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, overflow: "hidden" }}
+      style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
     >
-      <Animated.View style={[layer, coatStyle]}>
-        <LinearGradient colors={[clear(lights.coat), soft(lights.coat, 0.45), soft(lights.coat, 1)]} style={{ flex: 1 }} />
-      </Animated.View>
-      <Animated.View style={[layer, goldStyle]}>
-        <LinearGradient
-          colors={[clear(lights.gold), soft(lights.gold, 0.25), soft(lights.gold, 0.9)]}
-          style={{ flex: 1 }}
-        />
-      </Animated.View>
-    </View>
+      <Canvas style={{ flex: 1 }}>
+        <Fill>
+          <Shader source={glow} uniforms={uniforms} />
+        </Fill>
+      </Canvas>
+    </Animated.View>
   );
 }
-
