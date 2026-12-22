@@ -44,6 +44,8 @@ export function Composer({ value, onChangeText, onSend, canSend, placeholder, ma
           placeholderTextColor={colors.mutedForeground}
           accessibilityLabel={placeholder}
           multiline
+          // No browser focus ring: the phone's field shows only its caret, in Santa red.
+          className="outline-none"
           // A browser text area starts two lines tall; the phone's field starts at one and grows.
           numberOfLines={1}
           maxLength={maxLength}
@@ -55,10 +57,8 @@ export function Composer({ value, onChangeText, onSend, canSend, placeholder, ma
               fontSize: composer.fontSize,
               lineHeight: composer.lineHeight,
               color: colors.foreground,
-              // No browser focus ring: the phone's field shows only its caret, in Santa red.
-              outlineStyle: "none",
               caretColor: colors.primary,
-            } as unknown as TextStyle
+            } as TextStyle
           }
         />
       </View>
