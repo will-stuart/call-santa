@@ -23,6 +23,7 @@ import { Route as ApiPublicCallLogsRouteImport } from './routes/api/public/call-
 import { Route as ApiPublicCallStatusRouteImport } from './routes/api/public/call-status'
 import { Route as ApiPublicCallsRouteImport } from './routes/api/public/calls'
 import { Route as ApiPublicPreferencesRouteImport } from './routes/api/public/preferences'
+import { Route as ApiPublicSantaMessagesRouteImport } from './routes/api/public/santa-messages'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicCallLogsIdRouteImport } from './routes/api/public/call-logs.$id'
 
@@ -96,6 +97,11 @@ const ApiPublicPreferencesRoute = ApiPublicPreferencesRouteImport.update({
   path: '/api/public/preferences',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSantaMessagesRoute = ApiPublicSantaMessagesRouteImport.update({
+  id: '/api/public/santa-messages',
+  path: '/api/public/santa-messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/preferences': typeof ApiPublicPreferencesRoute
+  '/api/public/santa-messages': typeof ApiPublicSantaMessagesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/preferences': typeof ApiPublicPreferencesRoute
+  '/api/public/santa-messages': typeof ApiPublicSantaMessagesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/api/public/call-status': typeof ApiPublicCallStatusRoute
   '/api/public/calls': typeof ApiPublicCallsRoute
   '/api/public/preferences': typeof ApiPublicPreferencesRoute
+  '/api/public/santa-messages': typeof ApiPublicSantaMessagesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/call-logs/$id': typeof ApiPublicCallLogsIdRoute
 }
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/api/public/call-status'
     | '/api/public/calls'
     | '/api/public/preferences'
+    | '/api/public/santa-messages'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/api/public/call-status'
     | '/api/public/calls'
     | '/api/public/preferences'
+    | '/api/public/santa-messages'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/api/public/call-status'
     | '/api/public/calls'
     | '/api/public/preferences'
+    | '/api/public/santa-messages'
     | '/api/public/version'
     | '/api/public/call-logs/$id'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ApiPublicCallStatusRoute: typeof ApiPublicCallStatusRoute
   ApiPublicCallsRoute: typeof ApiPublicCallsRoute
   ApiPublicPreferencesRoute: typeof ApiPublicPreferencesRoute
+  ApiPublicSantaMessagesRoute: typeof ApiPublicSantaMessagesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -337,6 +350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPreferencesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/santa-messages': {
+      id: '/api/public/santa-messages'
+      path: '/api/public/santa-messages'
+      fullPath: '/api/public/santa-messages'
+      preLoaderRoute: typeof ApiPublicSantaMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -380,6 +400,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCallStatusRoute: ApiPublicCallStatusRoute,
   ApiPublicCallsRoute: ApiPublicCallsRoute,
   ApiPublicPreferencesRoute: ApiPublicPreferencesRoute,
+  ApiPublicSantaMessagesRoute: ApiPublicSantaMessagesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport

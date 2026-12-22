@@ -14,13 +14,14 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
+import { setTabBarHidden } from "@/lib/tab-bar";
 import { useSession } from "@/lib/supabase-auth";
 import { phone, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
 // The full-colour logo, never recoloured: cream letters for dark, red letters for light, as on the website.
-const wordmark = require("../assets/wordmark.png");
-const wordmarkLight = require("../assets/wordmark-light.png");
+const wordmark = require("../../../assets/wordmark.png");
+const wordmarkLight = require("../../../assets/wordmark-light.png");
 
 function allowance(account: Account): string {
   switch (account.state) {
@@ -85,6 +86,12 @@ export default function CallScreen() {
   // From the first ring until the call has ended, the screen is a phone call, not the welcome page.
   const onCall = c.phase !== "idle";
   const line = allowance(c.account);
+
+  // A call takes the whole screen: the Voice and Chat tabs come back when it ends.
+  useEffect(() => {
+    setTabBarHidden(onCall);
+    return () => setTabBarHidden(false);
+  }, [onCall]);
 
   const idle = c.phase === "idle" && !loading;
   const footerKey = live

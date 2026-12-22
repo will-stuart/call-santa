@@ -82,6 +82,13 @@ serve(async (req) => {
       .eq("user_id", user.id);
     if (memoriesError) logStep("Error deleting santa_memories", { error: memoriesError.message });
 
+    // The count of text messages sent to Santa has no link to the account either.
+    const { error: textLogError } = await supabaseClient
+      .from("santa_text_log")
+      .delete()
+      .eq("user_id", user.id);
+    if (textLogError) logStep("Error deleting santa_text_log", { error: textLogError.message });
+
     const { error: callLogsError } = await supabaseClient
       .from("call_logs")
       .delete()

@@ -8,3 +8,8 @@ export const PREMIUM_MINUTES_LIMIT = 100;
 export const FREE_KNOWLEDGE_LIMIT = 1;
 export const MAX_NAME_LENGTH = 50;
 export const MAX_CONTEXT_LENGTH = 500;
+
+// Text messages to Santa (the phone app's Chat tab)
+export const FREE_MESSAGES_LIMIT = 10;
+export const PREMIUM_MESSAGES_LIMIT = 200;
+export const MAX_MESSAGE_LENGTH = 500;

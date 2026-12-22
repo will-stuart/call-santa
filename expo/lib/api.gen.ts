@@ -78,11 +78,43 @@ export function getPreferences(): Promise<GetPreferencesOutput> {
   return api.get<GetPreferencesOutput>(`/api/public/preferences`).then((data) => _knownEnums(data, {"props":{"appearance":{"enum":["automatic","light","dark"]}}}) as GetPreferencesOutput);
 }
 
+export interface GetSantaMessageStatusOutput {
+  plan: "free" | "seasonPass" | "__unknown__";
+  unlimited: boolean;
+  messagesUsed: number;
+  messagesLimit: number;
+  canSend: boolean;
+  manageUrl: string;
+}
+export function getSantaMessageStatus(): Promise<GetSantaMessageStatusOutput> {
+  return api.get<GetSantaMessageStatusOutput>(`/api/public/santa-messages`).then((data) => _knownEnums(data, {"props":{"plan":{"enum":["free","seasonPass"]}}}) as GetSantaMessageStatusOutput);
+}
+
 export interface LogCallStartedOutput {
   id: string;
 }
 export function logCallStarted(): Promise<LogCallStartedOutput> {
   return api.post<LogCallStartedOutput>(`/api/public/call-logs`);
+}
+
+export interface SendSantaMessageInput {
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  lines: {
+    from: "me" | "santa";
+    text: string;
+  }[];
+}
+export interface SendSantaMessageOutput {
+  reply: string;
+  messagesUsed: number;
+  messagesLimit: number;
+  canSend: boolean;
+}
+export function sendSantaMessage(input: SendSantaMessageInput): Promise<SendSantaMessageOutput> {
+  return api.post<SendSantaMessageOutput>(`/api/public/santa-messages`, input);
 }
 
 export interface StartCallOutput {
