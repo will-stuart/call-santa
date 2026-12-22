@@ -113,9 +113,9 @@ export default function ChatScreen() {
     note("Santa's messages aren't connected in this preview.")
   ) : ready && !ready.canSend ? (
     <View className="gap-item">
-      {note(`All ${ready.messagesLimit} messages used${ready.plan === "seasonPass" ? " this month" : ""}.`)}
+      {note(`All ${ready.messagesLimit} free messages used. Season Pass has unlimited messages.`)}
       <GlassButton
-        label={ready.plan === "seasonPass" ? "See your plan" : "Get a Season Pass"}
+        label="Get a Season Pass"
         systemImage="arrow.up.right"
         fullWidth
         onPress={() => void WebBrowser.openBrowserAsync(ready.manageUrl)}

@@ -7,13 +7,12 @@ const free = { isPremium: false, isUnlimited: false, subscriptionEnd: null };
 const pass = { isPremium: true, isUnlimited: false, subscriptionEnd: null };
 
 describe("text message limits", () => {
-  it("free plan allows 10 messages", () => {
-    expect(computeMessageUsage(9, free)).toMatchObject({ messagesLimit: 10, canSend: true });
-    expect(computeMessageUsage(10, free).canSend).toBe(false);
+  it("free plan allows 5 messages", () => {
+    expect(computeMessageUsage(4, free)).toMatchObject({ messagesLimit: 5, unlimited: false, canSend: true });
+    expect(computeMessageUsage(5, free).canSend).toBe(false);
   });
-  it("Season Pass allows 200 messages a month", () => {
-    expect(computeMessageUsage(199, pass)).toMatchObject({ messagesLimit: 200, canSend: true });
-    expect(computeMessageUsage(200, pass).canSend).toBe(false);
+  it("Season Pass has no message limit", () => {
+    expect(computeMessageUsage(5000, pass)).toMatchObject({ unlimited: true, canSend: true });
   });
   it("unlimited accounts are never blocked", () => {
     expect(computeMessageUsage(5000, { ...pass, isUnlimited: true }).canSend).toBe(true);

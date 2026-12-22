@@ -20,7 +20,6 @@ export const Route = createFileRoute("/api/public/santa-messages")({
           const site = process.env["LOVABLE_SITE_URL"] ?? new URL(request.url).origin;
           return {
             plan: plan.isPremium ? ("seasonPass" as const) : ("free" as const),
-            unlimited: plan.isUnlimited,
             ...usage,
             manageUrl: `${site}/settings`,
           };
@@ -64,7 +63,7 @@ export const Route = createFileRoute("/api/public/santa-messages")({
             reply,
             messagesUsed,
             messagesLimit: usage.messagesLimit,
-            canSend: plan.isUnlimited || messagesUsed < usage.messagesLimit,
+            canSend: usage.unlimited || messagesUsed < usage.messagesLimit,
           };
         },
       }),

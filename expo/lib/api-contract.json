@@ -380,14 +380,14 @@
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
-    "src/constants/limits.ts": "sha256:5fb64f489f5e38920055773c7037a979a935a0df1cd29707ec8dac0fe5ed95e3",
+    "src/constants/limits.ts": "sha256:91acb813541673d28a271ecdf22381112292cc51e4c76d4a043f383bc0f3659e",
     "src/lib/account.server.ts": "sha256:24f704c104b1cb05c5a92d7d3267ce673566ae89fe18f9611bbb474aabfc9f49",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/call.ts": "sha256:4895065a057edd331869819844e7d23cdb96c1759ae80cbcc0fa5c059c95c209",
     "src/lib/api-schemas/santa-text.ts": "sha256:161d1690ee673d4b98f2a7a567bb71d03cc6a09e084cbab30bb3fe6e0a2867ff",
     "src/lib/santa-call.server.ts": "sha256:7b7d18273e3464799a9f6b4beef0ab2115b82abd1488d5cde06e151c024251c8",
-    "src/lib/santa-text.server.ts": "sha256:088c933df98efd4fe0536eca13c663391857951953e8a6fc5c19056a4319da2d",
+    "src/lib/santa-text.server.ts": "sha256:4bf99bc84c67e043cc8e676e62d0089e98fc79fd7d225fe7d7a3ce6685dc93c7",
     "src/lib/santaGreetings.ts": "sha256:2f7ef19e093503cd1d0bc2d41e4967dfbd8d2a94f333563a57e801a7f8897c10",
     "src/lib/santaPrompt.ts": "sha256:e0a3619db328ee3280a425842394b5710e2502299b77e807199a8d0b57ba1d4e",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
@@ -397,7 +397,7 @@
     "src/routes/api/public/call-status.ts": "sha256:a50cb84b0657504e217d904e7f71e01c3064dd5fe301f97444a4c19a01309d2a",
     "src/routes/api/public/calls.ts": "sha256:dc314dadab28e3b0e9de3704713303b661e82080b35c3ac0c37a68cfda5acb06",
     "src/routes/api/public/preferences.ts": "sha256:0a271a3583c1f22b4b991e5e1b08c771d8b806caaff0d116f945450c3a10bdb0",
-    "src/routes/api/public/santa-messages.ts": "sha256:c3dd483d9749b6b7a2317212be69ddbd3a2d63923346d7f55d3cc280ecc5aca7",
+    "src/routes/api/public/santa-messages.ts": "sha256:abf269503c2f13180a1dcb41a22f1b841651e31181104c9a93c43e2d08a70ec6",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

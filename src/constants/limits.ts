@@ -10,6 +10,6 @@ export const MAX_NAME_LENGTH = 50;
 export const MAX_CONTEXT_LENGTH = 500;
 
 // Text messages to Santa (the phone app's Chat tab)
-export const FREE_MESSAGES_LIMIT = 10;
-export const PREMIUM_MESSAGES_LIMIT = 200;
+// Season Pass has no message limit.
+export const FREE_MESSAGES_LIMIT = 5;
 export const MAX_MESSAGE_LENGTH = 500;

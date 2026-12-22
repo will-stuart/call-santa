@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { streamResponse } from "@lovable.dev/ai-gateway";
 
-import { FREE_MESSAGES_LIMIT, PREMIUM_MESSAGES_LIMIT } from "@/constants/limits";
+import { FREE_MESSAGES_LIMIT } from "@/constants/limits";
 import type { Database } from "@/integrations/supabase/types";
 
 import type { Plan } from "./santa-call.server";
@@ -11,24 +11,24 @@ type Db = SupabaseClient<Database>;
 
 export interface MessageUsage {
   messagesUsed: number;
+  /** The free plan's allowance; it does not apply when `unlimited` is true. */
   messagesLimit: number;
+  /** Season Pass and unlimited accounts send as many messages as they like. */
+  unlimited: boolean;
   canSend: boolean;
 }
 
 export function computeMessageUsage(messagesUsed: number, plan: Plan): MessageUsage {
-  const messagesLimit = plan.isPremium ? PREMIUM_MESSAGES_LIMIT : FREE_MESSAGES_LIMIT;
-  return { messagesUsed, messagesLimit, canSend: plan.isUnlimited || messagesUsed < messagesLimit };
+  const unlimited = plan.isPremium || plan.isUnlimited;
+  const messagesLimit = FREE_MESSAGES_LIMIT;
+  return { messagesUsed, messagesLimit, unlimited, canSend: unlimited || messagesUsed < messagesLimit };
 }
 
 export async function getMessageUsage(supabase: Db, userId: string, plan: Plan): Promise<MessageUsage> {
-  let query = supabase.from("santa_text_log").select("id", { count: "exact", head: true }).eq("user_id", userId);
-  // Season Pass counts only the current billing period, as calls do.
-  if (plan.isPremium && plan.subscriptionEnd) {
-    const periodStart = new Date(plan.subscriptionEnd);
-    periodStart.setDate(periodStart.getDate() - 30);
-    query = query.gte("created_at", periodStart.toISOString());
-  }
-  const { count, error } = await query;
+  const { count, error } = await supabase
+    .from("santa_text_log")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId);
   if (error) throw error;
   return computeMessageUsage(count ?? 0, plan);
 }
