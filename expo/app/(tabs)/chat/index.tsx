@@ -13,17 +13,18 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { type ChatMessage, MAX_MESSAGE_LENGTH } from "@/lib/santa-chat";
 import { useSession } from "@/lib/supabase-auth";
+import { useTabBarSpace } from "@/lib/tab-bar";
 import { hairline, space, useThemeColors } from "@/lib/theme";
 import { useSantaChat } from "@/lib/useSantaChat";
 
-const icon = require("../assets/icon.png");
+const icon = require("../../../assets/icon.png");
 
 type Row =
   | { key: string; kind: "message"; message: ChatMessage }
   | { key: "delivered"; kind: "delivered" }
   | { key: "typing"; kind: "typing" };
 
-/** True while the keyboard is up, when it covers the home indicator. */
+/** True while the keyboard is up, when it covers the tab bar and the home indicator. */
 function useKeyboardUp(): boolean {
   const [up, setUp] = useState(false);
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function ChatScreen() {
   const colors = useThemeColors();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const tabBar = useTabBarSpace();
   const keyboardUp = useKeyboardUp();
   const { session, loading: sessionLoading } = useSession();
   const chat = useSantaChat(session?.user.id ?? null, sessionLoading);
@@ -159,13 +161,14 @@ export default function ChatScreen() {
     </View>
   );
 
-  // Texting is for someone signed in; signed out, the app is the welcome screen alone.
+  // Signed out there is no tab bar, so the app is the welcome screen alone.
   if (!sessionLoading && !session) return <Redirect href="/" />;
 
   return (
     <Screen
       scroll={false}
       actions={actions}
+      leadingActions={[{ icon: "gearshape", label: "Settings", onPress: () => router.push("/settings") }]}
     >
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <FlatList
@@ -191,7 +194,7 @@ export default function ChatScreen() {
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
           contentContainerStyle={{ flexGrow: 1, paddingTop: space.stack, paddingBottom: space.inset }}
         />
-        <View style={{ paddingTop: space.stack, paddingBottom: keyboardUp ? space.stack : insets.bottom + space.item }}>
+        <View style={{ paddingTop: space.stack, paddingBottom: keyboardUp ? space.stack : insets.bottom + tabBar + space.item }}>
           {bottom}
         </View>
       </KeyboardAvoidingView>

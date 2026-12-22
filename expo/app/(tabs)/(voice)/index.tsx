@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Redirect, Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
@@ -15,17 +15,21 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { VoiceGlow } from "@/components/VoiceGlow";
 import { applySampleDataParam } from "@/lib/sample-data";
 import { useSession } from "@/lib/supabase-auth";
-import { hairline, phone, space, useThemeColors } from "@/lib/theme";
+import { setTabBarHidden } from "@/lib/tab-bar";
+import { hairline, phone, space, useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useCall, type Account } from "@/lib/useCall";
 
-const icon = require("../assets/icon.png");
+const icon = require("../../../assets/icon.png");
+// The full-colour logo, never recoloured: cream letters for dark, red letters for light, as on the website.
+const wordmark = require("../../../assets/wordmark.png");
+const wordmarkLight = require("../../../assets/wordmark-light.png");
 
 function allowance(account: Account): string {
   switch (account.state) {
     case "loading":
       return "Checking with the North Pole…";
     case "signedOut":
-      return "";
+      return "Sign in on this phone to call Santa.";
     case "offline":
       return "Santa's line isn't connected in this preview.";
     case "failed":
@@ -44,6 +48,8 @@ function allowance(account: Account): string {
 
 export default function CallScreen() {
   const colors = useThemeColors();
+  const scheme = useAppColorScheme();
+  const router = useRouter();
   const c = useCall();
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id ?? null;
@@ -82,6 +88,12 @@ export default function CallScreen() {
   const onCall = c.phase !== "idle";
   const line = allowance(c.account);
 
+  // A call takes the whole screen: the Call and Message tabs come back when it ends.
+  useEffect(() => {
+    setTabBarHidden(onCall);
+    return () => setTabBarHidden(false);
+  }, [onCall]);
+
   const idle = c.phase === "idle" && !loading;
   const footerKey = live
     ? "live"
@@ -97,15 +109,15 @@ export default function CallScreen() {
 
   const canCall = ready?.canCall === true;
 
-  // Calling is for someone signed in; signed out, the app is the welcome screen alone.
-  if (!sessionLoading && !session && !sample) return <Redirect href="/" />;
+  // Signed out there are no tabs: this screen is the welcome, with the logo and a way to sign in.
+  const signedOut = c.account.state === "signedOut" && !loading;
 
   return (
     <Screen
       scroll={false}
-      // A call shows only the call: the menu and the way back return when it ends.
+      // A call shows only the call: the menu and settings return when it ends.
       actions={onCall ? [] : actions}
-      modal={onCall}
+      leadingActions={onCall ? [] : [{ icon: "gearshape", label: "Settings", onPress: () => router.push("/settings") }]}
       background={<VoiceGlow active={live || c.phase === "ringing"} live={live} levels={c.levels} />}
       footerKey={footerKey}
       footerHeight={116}
@@ -137,6 +149,8 @@ export default function CallScreen() {
           <View className="items-center">
             <CallButton label="Call Santa" icon="phone.fill" android="call" color={phone.answer} size={84} onPress={() => void c.call()} />
           </View>
+        ) : c.account.state === "signedOut" ? (
+          <GlassButton label="Sign in" systemImage="person.crop.circle" prominent fullWidth onPress={() => router.push("/sign-in")} />
         ) : c.account.state === "failed" ? (
           <GlassButton label="Try again" systemImage="arrow.clockwise" fullWidth onPress={() => void c.refresh()} />
         ) : ready && !ready.canCall && manageUrl ? (
@@ -149,8 +163,6 @@ export default function CallScreen() {
         ) : null
       }
     >
-      {/* A swipe from the edge must not leave a call that is still running. */}
-      <Stack.Screen options={{ gestureEnabled: !onCall }} />
       {onCall ? (
         <View className="flex-1" style={{ paddingTop: space.inset }}>
           <CallHeader
@@ -166,11 +178,20 @@ export default function CallScreen() {
         </View>
       ) : (
         <View className="flex-1 items-center justify-center gap-inset" style={{ paddingBottom: 96 }}>
-          <Image
-            source={icon}
-            accessibilityIgnoresInvertColors
-            style={{ width: 96, height: 96, borderRadius: 48, borderWidth: hairline, borderColor: colors.border }}
-          />
+          {signedOut ? (
+            <Image
+              source={scheme === "dark" ? wordmark : wordmarkLight}
+              accessibilityLabel="Call Santa"
+              contentFit="contain"
+              style={{ width: "78%", maxWidth: 320, aspectRatio: 1849 / 469 }}
+            />
+          ) : (
+            <Image
+              source={icon}
+              accessibilityIgnoresInvertColors
+              style={{ width: 96, height: 96, borderRadius: 48, borderWidth: hairline, borderColor: colors.border }}
+            />
+          )}
           {loading ? (
             <Skeleton accessibilityLabel="Checking with the North Pole" style={{ width: 220, height: 28 }} />
           ) : (
