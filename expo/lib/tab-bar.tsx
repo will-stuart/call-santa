@@ -1,5 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 
+import { useSession } from "./supabase-auth";
+
 // Whether the Voice and Chat tab bar is tucked away, as it is during a call.
 let hidden = false;
 const listeners = new Set<() => void>();
@@ -17,8 +19,11 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** For the tabs layout: the bar shows only to someone signed in, and not during a call. */
 export function useTabBarHidden(): boolean {
-  return useSyncExternalStore(subscribe, () => hidden, () => hidden);
+  const tucked = useSyncExternalStore(subscribe, () => hidden, () => hidden);
+  const { session } = useSession();
+  return tucked || !session;
 }
 
 /**

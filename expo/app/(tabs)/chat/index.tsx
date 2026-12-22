@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useFocusEffect, useRouter } from "expo-router";
+import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, FlatList, Keyboard, KeyboardAvoidingView, Platform, Text, View } from "react-native";
@@ -160,6 +160,9 @@ export default function ChatScreen() {
       )}
     </View>
   );
+
+  // Signed out there is no tab bar, so the app is the Voice screen alone.
+  if (!sessionLoading && !session) return <Redirect href="/" />;
 
   return (
     <Screen
