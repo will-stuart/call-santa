@@ -19,7 +19,7 @@ import { useAppleColors, useThemeColors } from "@/lib/theme";
 
 const bubble = { maxWidth: "80%", minHeight: 40, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20 } as const;
 
-/** One text message, as the iPhone's own Messages draws it: mine in blue on the right, Santa's in grey on the left. */
+/** One text message, as the iPhone's own Messages draws it: mine in Santa red on the right, Santa's in grey on the left. */
 export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRetry?: () => void }) {
   const colors = useThemeColors();
   const system = useAppleColors();
@@ -30,7 +30,7 @@ export function MessageBubble({ message, onRetry }: { message: ChatMessage; onRe
     <View
       style={[
         bubble,
-        { backgroundColor: mine ? system.link : colors.secondary, opacity: message.status === "sending" ? 0.7 : 1 },
+        { backgroundColor: mine ? colors.primary : colors.secondary, opacity: message.status === "sending" ? 0.7 : 1 },
       ]}
     >
       <Text

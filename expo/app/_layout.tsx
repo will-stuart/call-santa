@@ -104,8 +104,9 @@ function AppLayout() {
                           ...platformStackOptions,
                         }}
                       >
-                        {/* Voice and Chat live in the tabs; each tab draws its own native bar. */}
-                        <Stack.Screen name="(tabs)" options={{ title: "", headerShown: false }} />
+                        <Stack.Screen name="index" options={{ title: "" }} />
+                        <Stack.Screen name="voice" options={{ title: "" }} />
+                        <Stack.Screen name="chat" options={{ title: "" }} />
                         {/* Titles are set here too, so a screen never shows its file name while it loads. */}
                         <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
                         <Stack.Screen name="sign-up" options={{ title: "Create account" }} />

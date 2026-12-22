@@ -28,11 +28,12 @@ export const palette = {
   },
 } as const;
 
-// Apple's system colours for settings and account forms: the grouped ground, link blue and destructive red.
+// Apple's system colours for settings and account forms: the grouped ground and destructive red. Links, ticks and
+// other tinted controls take Santa's coat red, lightened in dark so it reads on a dark group.
 // The groups themselves are drawn by the system; these only match what surrounds and tints them.
 export const apple = {
-  light: { groupedBackground: "#f2f2f7", group: "#ffffff", link: "#007aff", destructive: "#ff3b30" },
-  dark: { groupedBackground: "#000000", group: "#1c1c1e", link: "#0a84ff", destructive: "#ff453a" },
+  light: { groupedBackground: "#f2f2f7", group: "#ffffff", link: "#a92130", destructive: "#ff3b30" },
+  dark: { groupedBackground: "#000000", group: "#1c1c1e", link: "#e8525c", destructive: "#ff453a" },
 } as const;
 
 export type ColorScheme = keyof typeof palette;

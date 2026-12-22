@@ -10,12 +10,29 @@ import { composer, type ComposerProps } from "./Composer.shared";
 export function Composer({ value, onChangeText, onSend, canSend, placeholder, maxLength }: ComposerProps) {
   const colors = useThemeColors();
   const dark = useAppColorScheme() === "dark";
+  // Glass as a browser can draw it: a clear, blurred body with a lit top edge and a soft shadow beneath.
+  const lit = dark ? "inset 0 1px 0 rgba(255,255,255,0.22)" : "inset 0 1px 0 rgba(255,255,255,0.9)";
+  const lift = dark ? "0 8px 28px rgba(0,0,0,0.5)" : "0 8px 28px rgba(0,0,0,0.12)";
   const glass = {
-    backgroundColor: dark ? "rgba(44,44,46,0.82)" : "rgba(255,255,255,0.86)",
-    borderWidth: 0.5,
-    borderColor: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)",
+    backgroundColor: dark ? "rgba(58,58,60,0.55)" : "rgba(255,255,255,0.6)",
+    backgroundImage: dark
+      ? "linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 60%)"
+      : "linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.25) 70%)",
+    borderWidth: 1,
+    borderColor: dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.06)",
     backdropFilter: "blur(24px) saturate(180%)",
-    boxShadow: dark ? "0 6px 22px rgba(0,0,0,0.4)" : "0 6px 22px rgba(0,0,0,0.08)",
+    boxShadow: `${lit}, ${lift}`,
+  } as ViewStyle;
+  const sendGlass = {
+    ...glass,
+    ...(canSend
+      ? {
+          backgroundColor: colors.primary,
+          backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.32), rgba(255,255,255,0) 58%)",
+          borderColor: "rgba(255,255,255,0.28)",
+          boxShadow: `inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 22px ${colors.primary}66`,
+        }
+      : {}),
   } as ViewStyle;
   return (
     <View className="flex-row items-end gap-stack">
@@ -38,8 +55,10 @@ export function Composer({ value, onChangeText, onSend, canSend, placeholder, ma
               fontSize: composer.fontSize,
               lineHeight: composer.lineHeight,
               color: colors.foreground,
-              outlineWidth: 0,
-            } as TextStyle
+              // No browser focus ring: the phone's field shows only its caret, in Santa red.
+              outlineStyle: "none",
+              caretColor: colors.primary,
+            } as unknown as TextStyle
           }
         />
       </View>
@@ -50,14 +69,10 @@ export function Composer({ value, onChangeText, onSend, canSend, placeholder, ma
         disabled={!canSend}
         onPress={onSend}
         className="active:opacity-80"
-        style={{
-          width: composer.height,
-          height: composer.height,
-          borderRadius: composer.height / 2,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: canSend ? colors.primary : colors.secondary,
-        }}
+        style={[
+          sendGlass,
+          { width: composer.height, height: composer.height, borderRadius: composer.height / 2, alignItems: "center", justifyContent: "center" },
+        ]}
       >
         <SymbolView
           {...symbolProps("arrow.up")}

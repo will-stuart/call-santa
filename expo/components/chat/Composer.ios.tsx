@@ -36,6 +36,7 @@ export function Composer({ value, onChangeText, onSend, canSend, placeholder, ma
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={colors.mutedForeground}
+          selectionColor={colors.primary}
           accessibilityLabel={placeholder}
           multiline
           maxLength={maxLength}

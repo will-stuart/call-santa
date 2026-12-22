@@ -10,7 +10,6 @@ import { HeaderActions } from "@/components/native";
 import type { HeaderAction } from "@/components/native/types";
 import { readable } from "@/lib/layout";
 import { symbolProps } from "@/lib/symbols";
-import { useTabBarSpace } from "@/lib/tab-bar";
 import { space, useAppleColors, useThemeColors } from "@/lib/theme";
 
 // Quick view's stand-in for the iPhone's glass back button; the phone draws the system one.
@@ -80,7 +79,6 @@ export function Screen({
   const ground = grouped || form ? system.groupedBackground : colors.background;
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const tabBar = useTabBarSpace();
   const fixed = !scroll;
   const router = useRouter();
   const nativeBack = Platform.OS === "ios" && router.canGoBack() && !leadingActions?.length && !modal;
@@ -134,7 +132,7 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             readable,
-            { paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + tabBar + space.group },
+            { paddingHorizontal: space.margin, paddingTop: space.inset, paddingBottom: insets.bottom + space.group },
           ]}
         >
           {children}
@@ -148,7 +146,7 @@ export function Screen({
         <View
           style={[
             readable,
-            { paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + tabBar + space.inset },
+            { paddingHorizontal: space.margin, paddingTop: space.item, paddingBottom: insets.bottom + space.inset },
           ]}
         >
           <View style={{ minHeight: footerHeight, justifyContent: "flex-end" }}>
