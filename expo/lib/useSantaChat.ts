@@ -3,12 +3,13 @@ import * as Crypto from "expo-crypto";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, getSantaMessageStatus, sendSantaMessage, type GetSantaMessageStatusOutput } from "@/lib/api.gen";
-import { success, tick } from "@/lib/haptics";
+import { impact, success } from "@/lib/haptics";
 import { BackendUnavailableError } from "@/lib/lovable-api";
 import {
   type ChatMessage,
   KEPT_MESSAGES,
   linesForSanta,
+  receiptFor,
   replyDelay,
   restoreMessages,
   revealAt,
@@ -95,7 +96,7 @@ export function useSantaChat(userId: string | null, sessionLoading: boolean) {
   // The clock only runs while a reply is on its way.
   useEffect(() => {
     if (!waiting) return;
-    const timer = setInterval(() => setNow(Date.now()), 400);
+    const timer = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(timer);
   }, [waiting]);
 
@@ -120,7 +121,8 @@ export function useSantaChat(userId: string | null, sessionLoading: boolean) {
       const sentAt = Date.now();
       const mine: ChatMessage = { id: Crypto.randomUUID(), from: "me", text: body, at: sentAt, status: "sending" };
       const lines = [...linesForSanta(messages, sentAt), { from: "me" as const, text: body }].slice(-16);
-      tick();
+      // Felt the moment Send is pressed, before anything has travelled.
+      impact();
       setNow(sentAt);
       update((all) => [...all, mine]);
       const settle = (status: "sent" | "failed") =>
@@ -181,6 +183,7 @@ export function useSantaChat(userId: string | null, sessionLoading: boolean) {
     loaded,
     messages: shown,
     waiting,
+    receipt: receiptFor(messages, now),
     typing: santaIsTyping(messages, now),
     send,
     retry,

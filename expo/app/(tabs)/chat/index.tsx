@@ -5,24 +5,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, FlatList, Keyboard, KeyboardAvoidingView, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Delivered, MessageBubble, TypingBubble } from "@/components/chat/Bubbles";
+import { MessageBubble, ReceiptLine, TimeLine, TypingBubble } from "@/components/chat/Bubbles";
 import { Composer } from "@/components/chat/Composer";
 import { Screen } from "@/components/layout";
 import type { HeaderAction } from "@/components/native/types";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { type ChatMessage, MAX_MESSAGE_LENGTH } from "@/lib/santa-chat";
+import { type ChatRow, chatRows, MAX_MESSAGE_LENGTH } from "@/lib/santa-chat";
 import { useSession } from "@/lib/supabase-auth";
 import { useTabBarSpace } from "@/lib/tab-bar";
 import { hairline, space, useThemeColors } from "@/lib/theme";
 import { useSantaChat } from "@/lib/useSantaChat";
 
 const icon = require("../../../assets/icon.png");
-
-type Row =
-  | { key: string; kind: "message"; message: ChatMessage }
-  | { key: "delivered"; kind: "delivered" }
-  | { key: "typing"; kind: "typing" };
 
 /** True while the keyboard is up, when it covers the tab bar and the home indicator. */
 function useKeyboardUp(): boolean {
@@ -48,7 +43,7 @@ export default function ChatScreen() {
   const { session, loading: sessionLoading } = useSession();
   const chat = useSantaChat(session?.user.id ?? null, sessionLoading);
   const [draft, setDraft] = useState("");
-  const list = useRef<FlatList<Row>>(null);
+  const list = useRef<FlatList<ChatRow>>(null);
 
   // The allowance may have changed on the website or another phone since this screen was last open.
   const { refresh } = chat;
@@ -68,13 +63,12 @@ export default function ChatScreen() {
   const left = ready && !ready.unlimited ? Math.max(0, ready.messagesLimit - ready.messagesUsed) : null;
   const canWrite = Boolean(ready?.canSend);
 
-  const rows = useMemo<Row[]>(() => {
-    const out: Row[] = chat.messages.map((message) => ({ key: message.id, kind: "message", message }));
-    const last = chat.messages[chat.messages.length - 1];
-    if (last?.from === "me" && last.status === "sent") out.push({ key: "delivered", kind: "delivered" });
-    if (chat.typing) out.push({ key: "typing", kind: "typing" });
-    return out;
-  }, [chat.messages, chat.typing]);
+  const rows = useMemo(() => chatRows(chat.messages, chat.receipt, chat.typing), [chat.messages, chat.receipt, chat.typing]);
+
+  // The keyboard coming up must not cover the newest message.
+  useEffect(() => {
+    if (keyboardUp) list.current?.scrollToEnd({ animated: true });
+  }, [keyboardUp]);
 
   const send = () => {
     const text = draft.trim();
@@ -177,12 +171,17 @@ export default function ChatScreen() {
           keyExtractor={(row) => row.key}
           renderItem={({ item }) =>
             item.kind === "typing" ? (
-              <TypingBubble />
-            ) : item.kind === "delivered" ? (
-              <Delivered />
+              <TypingBubble top={item.top} />
+            ) : item.kind === "receipt" ? (
+              <ReceiptLine receipt={item.receipt} />
+            ) : item.kind === "time" ? (
+              <TimeLine at={item.at} top={item.top} />
             ) : (
               <MessageBubble
                 message={item.message}
+                top={item.top}
+                startsGroup={item.startsGroup}
+                endsGroup={item.endsGroup}
                 onRetry={chat.waiting || !canWrite ? undefined : () => chat.retry(item.message.id)}
               />
             )
@@ -192,7 +191,7 @@ export default function ChatScreen() {
           keyboardDismissMode="interactive"
           showsVerticalScrollIndicator={false}
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
-          contentContainerStyle={{ flexGrow: 1, paddingTop: space.stack, paddingBottom: space.inset }}
+          contentContainerStyle={{ flexGrow: 1, paddingTop: space.stack, paddingBottom: space.item }}
         />
         <View style={{ paddingTop: space.stack, paddingBottom: keyboardUp ? space.stack : insets.bottom + tabBar + space.item }}>
           {bottom}

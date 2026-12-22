@@ -63,3 +63,50 @@ export function linesForSanta(messages: ChatMessage[], now: number): Array<{ fro
     .slice(-LINES_FOR_SANTA)
     .map(({ from, text }) => ({ from, text: text.slice(0, MAX_MESSAGE_LENGTH) }));
 }
+
+/** What the line under my newest message says, from the moment Send is pressed until Santa's reply lands. */
+export type Receipt = "sending" | "delivered" | "read";
+
+export function receiptFor(messages: ChatMessage[], now: number): Receipt | null {
+  const shown = visibleMessages(messages, now);
+  const last = shown[shown.length - 1];
+  if (!last || last.from !== "me" || last.status === "failed") return null;
+  // Delivered is only said once the North Pole has answered, never assumed.
+  if (last.status === "sending") return "sending";
+  return santaIsTyping(messages, now) ? "read" : "delivered";
+}
+
+/** A quiet time line is shown above a message that comes this long after the one before it. */
+export const TIME_GAP_MS = 15 * 60_000;
+/** Space above a row: bubbles from one person sit close, a change of speaker gets room. */
+export const GAP = { tight: 2, afterTime: 8, speaker: 12, time: 20 } as const;
+
+export type ChatRow =
+  | { key: string; kind: "time"; at: number; top: number }
+  | { key: string; kind: "message"; message: ChatMessage; top: number; startsGroup: boolean; endsGroup: boolean }
+  | { key: "receipt"; kind: "receipt"; receipt: Receipt }
+  | { key: "typing"; kind: "typing"; top: number };
+
+/** The conversation as it is laid out: time lines, bubbles grouped by speaker, the receipt and the typing dots. */
+export function chatRows(messages: ChatMessage[], receipt: Receipt | null, typing: boolean): ChatRow[] {
+  const rows: ChatRow[] = [];
+  messages.forEach((message, index) => {
+    const before = messages[index - 1];
+    const after = messages[index + 1];
+    const timed = !before || message.at - before.at > TIME_GAP_MS;
+    const startsGroup = timed || before.from !== message.from;
+    const endsGroup = !after || after.from !== message.from || after.at - message.at > TIME_GAP_MS;
+    if (timed) rows.push({ key: `time-${message.id}`, kind: "time", at: message.at, top: before ? GAP.time : 0 });
+    rows.push({
+      key: message.id,
+      kind: "message",
+      message,
+      top: timed ? GAP.afterTime : startsGroup ? GAP.speaker : GAP.tight,
+      startsGroup,
+      endsGroup,
+    });
+  });
+  if (receipt) rows.push({ key: "receipt", kind: "receipt", receipt });
+  if (typing) rows.push({ key: "typing", kind: "typing", top: GAP.speaker });
+  return rows;
+}

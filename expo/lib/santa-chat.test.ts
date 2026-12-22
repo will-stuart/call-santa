@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { type ChatMessage, linesForSanta, replyDelay, restoreMessages, revealAt, santaIsTyping, visibleMessages, waitingOnSanta } from "./santa-chat";
+import { type ChatMessage, chatRows, linesForSanta, receiptFor, replyDelay, restoreMessages, revealAt, santaIsTyping, visibleMessages, waitingOnSanta } from "./santa-chat";
 
 const me = (at: number, status: ChatMessage["status"] = "sent"): ChatMessage => ({ id: `m${at}`, from: "me", text: "Hello Santa", at, status });
 const santa = (at: number): ChatMessage => ({ id: `s${at}`, from: "santa", text: "Ho ho ho!", at });
@@ -36,4 +36,32 @@ test("a message cut off when the app closed is marked as not delivered and is no
     { from: "me", text: "Hello Santa" },
     { from: "santa", text: "Ho ho ho!" },
   ]);
+});
+
+test("the line under my message says Sending at once, Delivered only once it arrived, then Read as Santa types", () => {
+  expect(receiptFor([me(0, "sending")], 0)).toBe("sending");
+  // Still on its way after several seconds: never called delivered early.
+  expect(receiptFor([me(0, "sending")], 5_000)).toBe("sending");
+  const answered = [me(0), santa(20_000)];
+  expect(receiptFor(answered, 3_000)).toBe("delivered");
+  expect(receiptFor(answered, 9_000)).toBe("read");
+  expect(receiptFor(answered, 20_000)).toBeNull();
+  expect(receiptFor([me(0, "failed")], 1_000)).toBeNull();
+});
+
+test("bubbles from one person sit close, a change of speaker gets room, and a long pause gets a time line", () => {
+  const minute = 60_000;
+  const later = 20 * minute;
+  const messages = [me(0), { ...me(1_000), id: "m2" }, santa(21_000), me(later)];
+  const rows = chatRows(messages, "delivered", false);
+  expect(rows.map((row) => row.kind)).toEqual(["time", "message", "message", "message", "time", "message", "receipt"]);
+  const bubbles = rows.filter((row) => row.kind === "message");
+  expect(bubbles.map((row) => row.top)).toEqual([8, 2, 12, 8]);
+  expect(bubbles.map((row) => [row.startsGroup, row.endsGroup])).toEqual([
+    [true, false],
+    [false, true],
+    [true, true],
+    [true, true],
+  ]);
+  expect(chatRows([me(0)], "read", true).map((row) => row.kind)).toEqual(["time", "message", "receipt", "typing"]);
 });
